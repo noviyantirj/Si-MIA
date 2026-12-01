@@ -8,7 +8,9 @@
         <h1 class="text-3xl md:text-5xl uppercase">{{ $tool->name }}</h1>
     </div>
     <div class="flex gap-3">
-        <a href="{{ route('tools.edit', $tool) }}" class="nb-btn bg-sage text-ink">EDIT</a>
+        @if (auth()->user()->canManage())
+            <a href="{{ route('tools.edit', $tool) }}" class="nb-btn bg-sage text-ink">EDIT</a>
+        @endif
         <a href="{{ route('tools.index') }}" class="nb-btn bg-paper text-ink">KEMBALI</a>
     </div>
 </div>

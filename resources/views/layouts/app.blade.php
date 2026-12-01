@@ -53,12 +53,28 @@
                 <span class="icon-box !w-9 !h-9 shadow-nb"><span class="iconify" data-icon="lucide:zap"></span></span>
                 <span class="heading text-xl">SI MIA</span>
             </a>
-            <div class="hidden md:flex items-center gap-5 text-sm font-extrabold uppercase">
-                <a href="{{ route('dashboard') }}" class="hover:underline">Dashboard</a>
-                <a href="{{ route('tools.index') }}" class="hover:underline">Inventaris</a>
-                <a href="{{ route('borrowings.index') }}" class="hover:underline">Peminjaman</a>
-            </div>
-            <a href="{{ route('borrowings.create') }}" class="nb-btn bg-pink text-ink text-sm !px-4 !py-2">PINJAM</a>
+            @auth
+                <div class="hidden md:flex items-center gap-5 text-sm font-extrabold uppercase">
+                    <a href="{{ route('dashboard') }}" class="hover:underline">Dashboard</a>
+                    <a href="{{ route('tools.index') }}" class="hover:underline">Inventaris</a>
+                    <a href="{{ route('borrowings.index') }}" class="hover:underline">Peminjaman</a>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="hidden xl:block text-right leading-tight">
+                        <div class="text-xs font-extrabold uppercase">{{ auth()->user()->name }}</div>
+                        <div class="text-[10px] uppercase text-ink/60">{{ auth()->user()->role ?? 'peminjam' }}</div>
+                    </div>
+                    <a href="{{ route('borrowings.create') }}" class="nb-btn bg-pink text-ink text-sm !px-4 !py-2 hidden sm:inline-flex">PINJAM</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="nb-btn bg-paper text-ink text-xs !px-3 !py-2">KELUAR</button>
+                    </form>
+                </div>
+            @else
+                @if (! request()->routeIs('login'))
+                    <a href="{{ route('login') }}" class="nb-btn bg-pink text-ink text-sm !px-4 !py-2">MASUK</a>
+                @endif
+            @endauth
         </nav>
     </header>
 

@@ -4,7 +4,9 @@
 @section('content')
 <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
     <h1 class="text-3xl md:text-5xl uppercase">INVENTARIS ALAT</h1>
-    <a href="{{ route('tools.create') }}" class="nb-btn bg-pink text-ink"><span class="iconify" data-icon="lucide:plus"></span> TAMBAH ALAT</a>
+    @if (auth()->user()->canManage())
+        <a href="{{ route('tools.create') }}" class="nb-btn bg-pink text-ink"><span class="iconify" data-icon="lucide:plus"></span> TAMBAH ALAT</a>
+    @endif
 </div>
 
 <form method="GET" action="{{ route('tools.index') }}" class="mb-6 flex gap-3">
@@ -28,16 +30,18 @@
                     <td>
                         <div class="flex flex-wrap gap-2">
                             <a href="{{ route('tools.show', $tool) }}" class="nb-btn !py-1 !px-2 bg-paper text-ink text-xs">DETAIL</a>
-                            <a href="{{ route('tools.edit', $tool) }}" class="nb-btn !py-1 !px-2 bg-sage text-ink text-xs">EDIT</a>
-                            <form method="POST" action="{{ route('tools.destroy', $tool) }}" onsubmit="return confirm('Hapus alat ini?')">
-                                @csrf @method('DELETE')
-                                <button class="nb-btn !py-1 !px-2 bg-dark text-paper text-xs" type="submit">HAPUS</button>
-                            </form>
+                            @if (auth()->user()->canManage())
+                                <a href="{{ route('tools.edit', $tool) }}" class="nb-btn !py-1 !px-2 bg-sage text-ink text-xs">EDIT</a>
+                                <form method="POST" action="{{ route('tools.destroy', $tool) }}" onsubmit="return confirm('Hapus alat ini?')">
+                                    @csrf @method('DELETE')
+                                    <button class="nb-btn !py-1 !px-2 bg-dark text-paper text-xs" type="submit">HAPUS</button>
+                                </form>
+                            @endif
                         </div>
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="text-center">Belum ada data alat. <a href="{{ route('tools.create') }}" class="underline">Tambah alat</a>.</td></tr>
+                <tr><td colspan="7" class="text-center">Belum ada data alat.@if (auth()->user()->canManage()) <a href="{{ route('tools.create') }}" class="underline">Tambah alat</a>.@endif</td></tr>
             @endforelse
         </tbody>
     </table>

@@ -97,7 +97,7 @@ Edit `.env` lalu `docker compose --env-file .env -f proxmox/docker-compose.yml u
 
 **Reverse proxy/HTTPS:** untuk produksi, pasang reverse proxy (Caddy/Nginx/Traefik/NPM) di Proxmox → `http://<CT-IP>:8080`, set `APP_URL=https://domain`, buka firewall hanya ke proxy. `APP_DEBUG=false`. `APP_ENV=production`.
 
-**Auth belum dipasang.** Scaffold menyediakan `users.role` + `App\Http\Middleware\EnsureRole`, tetapi **route CRUD belum dilindungi** (mode demo). **Pasang auth + `EnsureRole` sebelum produksi.** Jangan expose `:8080` publik tanpa proteksi.
+**Auth sudah dipasang** (session login + role `admin`/`petugas`/`peminjam`). Route aplikasi dilindungi `auth`; aksi pengelolaan dibatasi `role:admin,petugas`. Tetap ganti password admin default (`admin@example.com` / `password`) dan gunakan HTTPS/reverse proxy di produksi. Jangan expose `:8080` publik tanpa proteksi.
 
 ---
 

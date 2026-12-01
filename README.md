@@ -32,6 +32,13 @@ Desain acuan: `reference/simia-landing.reference.html` (landing statis asli).
 **Dashboard** `GET /dashboard` — total alat/unit, tersedia, dipinjam, jatuh tempo, peminjaman aktif & riwayat.
 **Landing** `GET /` — hero/tech-stack/fitur/CTA Neo-brutalism Si MIA.
 
+**Autentikasi & role**
+- `GET /login`, `POST /login` (throttle 6/menit), `POST /logout` — session auth + remember me.
+- Semua route aplikasi (`/dashboard`, `/tools`, `/borrowings`) wajib login.
+- `admin` / `petugas`: kelola alat + setujui/tolak/kembalikan/hapus peminjaman.
+- `peminjam`: lihat inventaris & ajukan peminjaman.
+- Registrasi publik tidak dibuka; tambah akun lewat seeder atau `php artisan tinker`.
+
 ---
 
 ## Tech Stack
@@ -58,7 +65,7 @@ php artisan migrate --seed
 php artisan serve          # http://127.0.0.1:8000
 ```
 
-Seeder membuat `admin@example.com` / `password` (**GANTI sebelum produksi**) + contoh alat lab & fasilitas RT/RW.
+Seeder membuat `admin@example.com` / `password` dengan role `admin` (**GANTI sebelum produksi**) + contoh alat lab & fasilitas RT/RW. Buat akun `petugas`/`peminjam` lewat seeder atau `php artisan tinker`. Jika database sudah pernah di-seed sebelum auth dipasang, jalankan `php artisan db:seed` sekali agar role admin diperbarui.
 
 ### Lokal dengan Docker + MariaDB
 ```bash
@@ -105,7 +112,7 @@ Repo GitHub juga perlu di-rename oleh **owner** menjadi `Si-MIA` (Settings → R
 
 - `.env` **tidak** di-commit; `.gitignore` Laravel mengabaikannya. Gunakan `.env.example` + env CapRover.
 - **JANGAN** commit Personal Access Token / password. Token GitHub hanya dipakai runtime untuk push, tidak disimpan di repo/log.
-- **Autentikasi belum dipasang.** Scaffold ini menyediakan kolom `users.role` (`admin`/`petugas`/`peminjam`) + middleware `App\Http\Middleware\EnsureRole`, tetapi **route CRUD tidak dilindungi auth** (mode demo). **Pasang auth (mis. Laravel Breeze/Fortify) + pasang `EnsureRole` pada route admin/petugas sebelum produksi.**
+- **Autentikasi sudah dipasang** (session-based, tanpa package tambahan). Route aplikasi dilindungi middleware `auth`; aksi pengelolaan memakai `role:admin,petugas`. Registrasi publik tidak dibuka. Tetap ganti password admin default dan gunakan HTTPS di produksi.
 - Transaksi stok memakai `DB::transaction` + `lockForUpdate`. CRUD divalidasi.
 - Konten `data-icon`, `lucide`, Fontshare, Tailwind CDN butuh koneksi internet di browser.
 

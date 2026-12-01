@@ -13,7 +13,9 @@
 </div>
 
 <div class="flex flex-wrap gap-4 mb-8">
-    <a href="{{ route('tools.create') }}" class="nb-btn bg-pink text-ink"><span class="iconify" data-icon="lucide:plus"></span> TAMBAH ALAT</a>
+    @if (auth()->user()->canManage())
+        <a href="{{ route('tools.create') }}" class="nb-btn bg-pink text-ink"><span class="iconify" data-icon="lucide:plus"></span> TAMBAH ALAT</a>
+    @endif
     <a href="{{ route('borrowings.create') }}" class="nb-btn bg-paper text-ink"><span class="iconify" data-icon="lucide:arrow-left-right"></span> AJUKAN PEMINJAMAN</a>
     <a href="{{ route('tools.index') }}" class="nb-btn bg-sage text-ink"><span class="iconify" data-icon="lucide:package"></span> LIHAT INVENTARIS</a>
 </div>

@@ -179,7 +179,7 @@ cat <<EOF
  PENTING:
    - .env berisi APP_KEY + password DB, chmod 600, TIDAK di-commit.
    - GANTI admin@example.com / password sebelum produksi.
-   - Auth scaffolding belum dipasang (mode demo) -> pasang sebelum produksi.
+   - Auth sudah terpasang; ganti password admin default sebelum produksi.
    - Verifikasi MariaDB & reverse proxy (HTTPS) Anda sendiri.
    - CapRover tetap tersedia: 'captain-definition' + 'Dockerfile'
      untuk deploy via CapRover; varian ini murni Docker Compose di Proxmox.
