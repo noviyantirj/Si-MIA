@@ -1,14 +1,14 @@
 # Proxmox (Debian 12 LXC/VM + Docker) — Laravel + MariaDB self-hosted.
 # Dipakai oleh proxmox/install.sh. Env dibaca dari .env di root repo.
-name: neobolt-inventaris
+name: simia-inventaris
 
 services:
   app:
     build:
       context: ..
       dockerfile: Dockerfile
-    image: neobolt-inventaris-app:latest
-    container_name: neobolt-app
+    image: simia-inventaris-app:latest
+    container_name: simia-app
     restart: unless-stopped
     ports:
       - "${PORT:-8080}:80"
@@ -35,14 +35,14 @@ services:
       mariadb:
         condition: service_healthy
     volumes:
-      - neobolt_storage:/var/www/html/storage
-      - neobolt_bootstrap_cache:/var/www/html/bootstrap/cache
+      - simia_storage:/var/www/html/storage
+      - simia_bootstrap_cache:/var/www/html/bootstrap/cache
     networks:
-      - neobolt
+      - simia
 
   mariadb:
     image: mariadb:11.4
-    container_name: neobolt-mariadb
+    container_name: simia-mariadb
     restart: unless-stopped
     environment:
       MARIADB_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD}"
@@ -54,7 +54,7 @@ services:
     expose:
       - "3306"
     volumes:
-      - neobolt_mariadb_data:/var/lib/mysql
+      - simia_mariadb_data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
@@ -62,13 +62,13 @@ services:
       retries: 10
       start_period: 15s
     networks:
-      - neobolt
+      - simia
 
 volumes:
-  neobolt_storage:
-  neobolt_bootstrap_cache:
-  neobolt_mariadb_data:
+  simia_storage:
+  simia_bootstrap_cache:
+  simia_mariadb_data:
 
 networks:
-  neobolt:
+  simia:
     driver: bridge

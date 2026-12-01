@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
-# NeoBolt - Sistem Peminjaman Inventaris Laboratorium / RT-RW (Kelompok 3)
-# Otomatisasi Deployment Sistem Manajemen Inventaris Alat Menggunakan CapRover
+# Si MIA - Sistem Manajemen Inventaris Alat (Laboratorium / RT-RW, Kelompok 3)
+# Otomatisasi Deployment Menggunakan CapRover
 # Tech Stack: CapRover + PHP (Laravel) + MariaDB  ->  varian Proxmox + Docker
 #
 # Target: Proxmox VE -> LXC (Debian 12) ATAU VM (Debian 12), Docker-capable.
@@ -9,17 +9,17 @@
 # memang ingin membuat container; script ini tidak membuat LXC).
 #
 # COPY-PASTE (setelah repo GitHub public & sudah push):
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/noviyantirj/Sistem-Peminjaman-Inventaris-Laboratorium-RT-RW-/main/proxmox/install.sh)"
+#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/noviyantirj/Si-MIA/main/proxmox/install.sh)"
 #
 # ATAU clone manual lalu jalankan lokal:
-#   git clone https://github.com/noviyantirj/Sistem-Peminjaman-Inventaris-Laboratorium-RT-RW-.git /opt/neobolt-inventaris
-#   bash /opt/neobolt-inventaris/proxmox/install.sh
+#   git clone https://github.com/noviyantirj/Si-MIA.git /opt/simia-inventaris
+#   bash /opt/simia-inventaris/proxmox/install.sh
 # =============================================================================
 set -euo pipefail
 
-REPO_URL="${REPO_URL:-https://github.com/noviyantirj/Sistem-Peminjaman-Inventaris-Laboratorium-RT-RW-.git}"
+REPO_URL="${REPO_URL:-https://github.com/noviyantirj/Si-MIA.git}"
 BRANCH="${BRANCH:-main}"
-APP_DIR="${APP_DIR:-/opt/neobolt-inventaris}"
+APP_DIR="${APP_DIR:-/opt/simia-inventaris}"
 PORT="${PORT:-8080}"
 COMPOSE_FILE_REL="proxmox/docker-compose.yml"
 
@@ -104,7 +104,7 @@ if [[ ! -f .env ]]; then
   HOST_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
   HOST_IP="${HOST_IP:-127.0.0.1}"
   cat > .env <<EOF
-APP_NAME=NeoBolt
+APP_NAME="Si MIA"
 APP_ENV=production
 APP_KEY=${APP_KEY}
 APP_DEBUG=false
@@ -114,8 +114,8 @@ PORT=${PORT}
 DB_CONNECTION=mysql
 DB_HOST=mariadb
 DB_PORT=3306
-DB_DATABASE=neobolt_inventaris
-DB_USERNAME=neobolt
+DB_DATABASE=simia_inventaris
+DB_USERNAME=simia
 DB_PASSWORD=${DB_PASSWORD}
 MARIADB_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD}
 
@@ -154,7 +154,7 @@ URL="$(grep '^APP_URL=' .env | cut -d= -f2-)"
 cat <<EOF
 
 ============================================================
- NeoBolt - Sistem Peminjaman Inventaris Laboratorium / RT-RW
+ Si MIA - Sistem Manajemen Inventaris Alat (Laboratorium / RT-RW)
  Kelompok 3 - Otomatisasi Deployment Menggunakan CapRover
  Tech Stack: CapRover + PHP (Laravel) + MariaDB
 

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'NeoBolt') — Sistem Peminjaman Inventaris Laboratorium / RT-RW</title>
+    <title>@yield('title', 'Si MIA') — Sistem Manajemen Inventaris Alat</title>
 
     {{-- Fonts: Cabinet Grotesk (Extrabold) + Satoshi (Medium) dari Fontshare --}}
     <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
@@ -51,7 +51,7 @@
         <nav class="max-w-7xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
             <a href="{{ route('home') }}" class="flex items-center gap-2 no-underline text-ink">
                 <span class="icon-box !w-9 !h-9 shadow-nb"><span class="iconify" data-icon="lucide:zap"></span></span>
-                <span class="heading text-xl">NEOBOLT</span>
+                <span class="heading text-xl">SI MIA</span>
             </a>
             <div class="hidden md:flex items-center gap-5 text-sm font-extrabold uppercase">
                 <a href="{{ route('dashboard') }}" class="hover:underline">Dashboard</a>
@@ -71,8 +71,8 @@
 
     <footer class="bg-dark text-paper nb border-x-0 border-b-0 mt-12">
         <div class="max-w-7xl mx-auto px-4 md:px-8 py-8 text-sm">
-            <strong class="uppercase">Kelompok 3</strong> — Sistem Peminjaman Inventaris Laboratorium / RT-RW.
-            Otomatisasi Deployment Sistem Manajemen Inventaris Alat Menggunakan CapRover.
+            <strong class="uppercase">Si MIA</strong> — Sistem Manajemen Inventaris Alat (Laboratorium / RT-RW) · Kelompok 3.
+            Otomatisasi Deployment Menggunakan CapRover.
             CapRover + PHP (Laravel) + MariaDB.
         </div>
     </footer>

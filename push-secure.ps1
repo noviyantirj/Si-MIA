@@ -16,7 +16,7 @@ if (-not (Test-Path $Git)) { $Git = (Get-Command git -ErrorAction Stop).Source }
 Set-Location $PSScriptRoot
 
 # Pastikan remote ada.
-$remoteUrl = 'https://github.com/noviyantirj/Sistem-Peminjaman-Inventaris-Laboratorium-RT-RW-.git'
+$remoteUrl = 'https://github.com/noviyantirj/Si-MIA.git'
 $existing = (& $Git remote get-url origin 2>$null)
 if (-not $existing) { & $Git remote add origin $remoteUrl }
 elseif ($existing -ne $remoteUrl) { & $Git remote set-url origin $remoteUrl }
@@ -62,4 +62,4 @@ finally {
 
 if ($pushExit -ne 0) { throw "Push gagal (exit $pushExit). Periksa scope/expiry token." }
 Write-Host ''
-Write-Host 'Push berhasil. Cek: https://github.com/noviyantirj/Sistem-Peminjaman-Inventaris-Laboratorium-RT-RW-'
+Write-Host 'Push berhasil. Cek: https://github.com/noviyantirj/Si-MIA'

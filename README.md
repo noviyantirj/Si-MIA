@@ -1,15 +1,15 @@
-# NeoBolt — Sistem Peminjaman Inventaris Laboratorium / RT-RW
+# Si MIA — Sistem Manajemen Inventaris Alat
 
-**Kelompok 3**
+**Kelompok 3 · Laboratorium / RT-RW**
 
 > **Judul Proyek:** Otomatisasi Deployment Sistem Manajemen Inventaris Alat Menggunakan CapRover
 > **Konteks sehari-hari:** pengelolaan peminjaman alat lab sekolah **atau** inventaris fasilitas RT/RW yang masih dicatat manual di **buku besar**.
 > **Tech Stack:** **CapRover + PHP (Laravel) + MariaDB**
 
-Landing page + aplikasi **CRUD inventaris & peminjaman** dengan desain **Neo-brutalism NeoBolt**
+Landing page + aplikasi **CRUD inventaris & peminjaman** dengan desain **Neo-brutalism Si MIA**
 (palet `#E89EB8` / `#171e19` / `#b7c6c2` / `#000000` / `#ffffff`, Cabinet Grotesk + Satoshi,
 border 2px hitam, hard shadow 4/8px tanpa blur, press effect, dot pattern, Lucide via Iconify, Tailwind CDN).
-Desain acuan: `reference/neobolt-landing.reference.html` (landing statis asli).
+Desain acuan: `reference/simia-landing.reference.html` (landing statis asli).
 
 ---
 
@@ -30,7 +30,7 @@ Desain acuan: `reference/neobolt-landing.reference.html` (landing statis asli).
 - Status: `diajukan → disetujui/dipinjam → dikembalikan`, `ditolak`; deteksi **jatuh tempo**
 
 **Dashboard** `GET /dashboard` — total alat/unit, tersedia, dipinjam, jatuh tempo, peminjaman aktif & riwayat.
-**Landing** `GET /` — hero/tech-stack/fitur/CTA Neo-brutalism.
+**Landing** `GET /` — hero/tech-stack/fitur/CTA Neo-brutalism Si MIA.
 
 ---
 
@@ -52,7 +52,7 @@ php artisan key:generate
 
 # MariaDB (default). Sesuaikan DB_* di .env.
 #   DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306
-#   DB_DATABASE=neobolt_inventaris DB_USERNAME=... DB_PASSWORD=...
+#   DB_DATABASE=simia_inventaris DB_USERNAME=simia DB_PASSWORD=...
 
 php artisan migrate --seed
 php artisan serve          # http://127.0.0.1:8000
@@ -72,12 +72,23 @@ php artisan test
 php artisan migrate:fresh --seed
 ```
 
+### Migrasi dari versi NeoBolt
+
+Rename ini juga mengganti identifier teknis, bukan cuma tampilan. Kalau sudah ada data lama:
+
+1. Backup DB lama: `mysqldump -u neobolt -p neobolt_inventaris > neobolt.sql`.
+2. Buat database + user baru `simia_inventaris` / `simia`, lalu restore dump tersebut.
+3. Update `.env`: `APP_NAME="Si MIA"`, `DB_DATABASE=simia_inventaris`, `DB_USERNAME=simia`.
+4. Docker Compose: volume lama (`neobolt-inventaris_neobolt_*`) tidak otomatis dipakai oleh `simia-inventaris_simia_*`. Salin datanya, atau tetap pakai volume lama lewat override compose. Database di dalam volume lama juga masih bernama `neobolt_inventaris`; rename lewat dump/restore (paling aman) atau `RENAME TABLE` per tabel.
+
+Repo GitHub juga perlu di-rename oleh **owner** menjadi `Si-MIA` (Settings → Repository name). GitHub otomatis me-redirect URL lama.
+
 ---
 
 ## Deploy ke CapRover
 
 1. Buat aplikasi CapRover + **One-Click/MariaDB** (atau app MariaDB terpisah); catat host/db/user/password.
-2. Push repo ini ke GitHub, lalu **Deploy from GitHub** di CapRover (repo `noviyantirj/Sistem-Peminjaman-Inventaris-Laboratorium-RT-RW-`).
+2. Push repo ini ke GitHub, lalu **Deploy from GitHub** di CapRover (repo `noviyantirj/Si-MIA`).
 3. `captain-definition` sudah menunjuk `Dockerfile`.
 4. Set **environment variables** di CapRover (JANGAN commit `.env`):
    - `APP_KEY` (hasil `php artisan key:generate --show`)
@@ -110,5 +121,5 @@ database/migrations/    +add_role_to_users, +create_tools, +create_borrowings
 database/seeders/       DatabaseSeeder.php
 resources/views/        layouts/app, home, dashboard, tools/*, borrowings/*
 Dockerfile  captain-definition  docker-compose.yml  .env.example
-reference/neobolt-landing.reference.html   (landing statis asli, acuan desain)
+reference/simia-landing.reference.html   (landing statis asli, acuan desain)
 ```

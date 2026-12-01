@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'NeoBolt — Sistem Peminjaman Inventaris Laboratorium / RT-RW')
+@section('title', 'Si MIA — Sistem Manajemen Inventaris Alat')
 
 @section('content')
 {{-- HERO --}}

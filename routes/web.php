@@ -6,7 +6,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ToolController;
 use Illuminate\Support\Facades\Route;
 
-// Landing page (desain Neo-brutalism NeoBolt, konteks Kelompok 3).
+// Landing page (desain Neo-brutalism Si MIA, konteks Kelompok 3).
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Dashboard.
