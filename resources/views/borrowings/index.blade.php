@@ -28,16 +28,20 @@
                     <td>{{ $b->due_at?->format('d/m/Y') ?? '-' }}</td>
                     <td>{{ $b->returned_at?->format('d/m/Y') ?? '-' }}</td>
                     <td>
-                        <div class="flex flex-wrap gap-2">
-                            @if(in_array($b->status, ['diajukan','disetujui']))
-                                <form method="POST" action="{{ route('borrowings.approve', $b) }}">@csrf @method('PATCH')<button class="nb-btn !py-1 !px-2 bg-pink text-ink text-xs" type="submit">SETUJUI &amp; PINJAM</button></form>
-                                <form method="POST" action="{{ route('borrowings.reject', $b) }}">@csrf @method('PATCH')<button class="nb-btn !py-1 !px-2 bg-paper text-ink text-xs" type="submit">TOLAK</button></form>
-                            @endif
-                            @if(in_array($b->status, ['dipinjam','disetujui']))
-                                <form method="POST" action="{{ route('borrowings.return', $b) }}">@csrf @method('PATCH')<button class="nb-btn !py-1 !px-2 bg-sage text-ink text-xs" type="submit">KEMBALIKAN</button></form>
-                            @endif
-                            <form method="POST" action="{{ route('borrowings.destroy', $b) }}" onsubmit="return confirm('Hapus catatan ini?')">@csrf @method('DELETE')<button class="nb-btn !py-1 !px-2 bg-dark text-paper text-xs" type="submit">HAPUS</button></form>
-                        </div>
+                        @if (auth()->user()->canManage())
+                            <div class="flex flex-wrap gap-2">
+                                @if(in_array($b->status, ['diajukan','disetujui']))
+                                    <form method="POST" action="{{ route('borrowings.approve', $b) }}">@csrf @method('PATCH')<button class="nb-btn !py-1 !px-2 bg-pink text-ink text-xs" type="submit">SETUJUI &amp; PINJAM</button></form>
+                                    <form method="POST" action="{{ route('borrowings.reject', $b) }}">@csrf @method('PATCH')<button class="nb-btn !py-1 !px-2 bg-paper text-ink text-xs" type="submit">TOLAK</button></form>
+                                @endif
+                                @if(in_array($b->status, ['dipinjam','disetujui']))
+                                    <form method="POST" action="{{ route('borrowings.return', $b) }}">@csrf @method('PATCH')<button class="nb-btn !py-1 !px-2 bg-sage text-ink text-xs" type="submit">KEMBALIKAN</button></form>
+                                @endif
+                                <form method="POST" action="{{ route('borrowings.destroy', $b) }}" onsubmit="return confirm('Hapus catatan ini?')">@csrf @method('DELETE')<button class="nb-btn !py-1 !px-2 bg-dark text-paper text-xs" type="submit">HAPUS</button></form>
+                            </div>
+                        @else
+                            <span class="text-xs text-ink/60">-</span>
+                        @endif
                     </td>
                 </tr>
             @empty

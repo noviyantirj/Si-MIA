@@ -8,10 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Role gate. CATATAN: scaffold ini belum memasang scaffolding autentikasi.
- * Bila user terautentikasi, peran (users.role) dicek; bila belum login,
- * middleware meloloskan (mode demo). Pasang auth + pasang middleware ini
- * pada route admin/petugas sebelum produksi.
+ * Role gate. Dipakai setelah middleware `auth`, mis. `role:admin,petugas`.
  */
 class EnsureRole
 {
@@ -20,8 +17,7 @@ class EnsureRole
         $user = Auth::user();
 
         if ($user === null) {
-            // Mode demo tanpa auth. JANGAN pakai ini di produksi.
-            return $next($request);
+            return redirect()->guest(route('login'));
         }
 
         $role = $user->getAttribute('role') ?? 'peminjam';

@@ -6,7 +6,7 @@ services:
     ports:
       - "8080:80"
     environment:
-      APP_NAME: NeoBolt
+      APP_NAME: "Si MIA"
       APP_ENV: local
       APP_DEBUG: "true"
       APP_KEY: "${APP_KEY}"
@@ -14,8 +14,8 @@ services:
       DB_CONNECTION: mysql
       DB_HOST: mariadb
       DB_PORT: 3306
-      DB_DATABASE: neobolt_inventaris
-      DB_USERNAME: neobolt
+      DB_DATABASE: simia_inventaris
+      DB_USERNAME: simia
       DB_PASSWORD: secret
     depends_on:
       mariadb:
@@ -27,8 +27,8 @@ services:
     image: mariadb:11
     environment:
       MARIADB_ROOT_PASSWORD: rootsecret
-      MARIADB_DATABASE: neobolt_inventaris
-      MARIADB_USER: neobolt
+      MARIADB_DATABASE: simia_inventaris
+      MARIADB_USER: simia
       MARIADB_PASSWORD: secret
     ports:
       - "3306:3306"

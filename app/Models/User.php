@@ -10,12 +10,24 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'role'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /** Cek apakah user memiliki salah satu role yang diberikan. */
+    public function hasRole(string ...$roles): bool
+    {
+        return in_array($this->role ?? 'peminjam', $roles, true);
+    }
+
+    /** Admin & petugas boleh mengelola alat dan transaksi peminjaman. */
+    public function canManage(): bool
+    {
+        return $this->hasRole('admin', 'petugas');
+    }
 
     /**
      * Get the attributes that should be cast.

@@ -12,10 +12,14 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Contoh admin. GANTI password & email sebelum produksi.
-        User::firstOrCreate(
+        $admin = User::firstOrCreate(
             ['email' => 'admin@example.com'],
             ['name' => 'Admin Kelompok 3', 'password' => Hash::make('password'), 'role' => 'admin']
         );
+
+        if ($admin->role !== 'admin') {
+            $admin->update(['role' => 'admin']);
+        }
 
         $samples = [
             ['name' => 'Mikroskop', 'code' => 'LAB-MK-001', 'category' => 'Alat Lab', 'condition' => 'baik', 'location' => 'Lab Biologi', 'quantity' => 3, 'quantity_available' => 3, 'description' => 'Mikroskop cahaya.'],

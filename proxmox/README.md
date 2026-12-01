@@ -1,6 +1,6 @@
-# Deploy NeoBolt di Proxmox VE
+# Deploy Si MIA di Proxmox VE
 
-**Kelompok 3 — Sistem Peminjaman Inventaris Laboratorium / RT-RW**
+**Kelompok 3 — Si MIA (Sistem Manajemen Inventaris Alat) · Laboratorium / RT-RW**
 **Judul Proyek:** Otomatisasi Deployment Sistem Manajemen Inventaris Alat Menggunakan CapRover
 **Tech Stack:** CapRover + PHP (Laravel) + MariaDB → varian **Proxmox + Docker Compose**
 
@@ -27,15 +27,17 @@ Semua perintah copy-paste di bawah dijalankan **di dalam** LXC/VM Debian 12 (buk
 ## 2) COPY-PASTE satu perintah
 
 **Syarat:** repo GitHub **sudah di-push** (lihat §4) & **public** (atau clone manual §3).
-Repo: `https://github.com/noviyantirj/Sistem-Peminjaman-Inventaris-Laboratorium-RT-RW-` (nama berakhir `-`).
+Repo: `https://github.com/noviyantirj/Si-MIA`.
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/noviyantirj/Sistem-Peminjaman-Inventaris-Laboratorium-RT-RW-/main/proxmox/install.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/noviyantirj/Si-MIA/main/proxmox/install.sh)"
 ```
+
+> Repo harus sudah di-rename oleh owner menjadi `Si-MIA` agar URL di atas aktif. URL lama tetap di-redirect GitHub setelah rename.
 
 Script ini:
 - pasang **Docker** + **git** bila belum ada;
-- clone/update repo ke `/opt/neobolt-inventaris` (`BRANCH=main`, `APP_DIR` override via env);
+- clone/update repo ke `/opt/simia-inventaris` (`BRANCH=main`, `APP_DIR` override via env);
 - buat **`.env`** (root repo) dengan **APP_KEY acak** + **password MariaDB acak**, `chmod 600`, **tidak di-commit**;
 - `docker compose --env-file .env -f proxmox/docker-compose.yml up -d --build` → **app Laravel** + **MariaDB 11**;
 - `php artisan migrate --force` + `db:seed --force`;
@@ -51,8 +53,8 @@ Default admin: `admin@example.com` / `password` → **GANTI sebelum produksi**.
 
 ```bash
 apt-get update -y && apt-get install -y git curl ca-certificates
-git clone https://github.com/noviyantirj/Sistem-Peminjaman-Inventaris-Laboratorium-RT-RW-.git /opt/neobolt-inventaris
-bash /opt/neobolt-inventaris/proxmox/install.sh
+git clone https://github.com/noviyantirj/Si-MIA.git /opt/simia-inventaris
+bash /opt/simia-inventaris/proxmox/install.sh
 ```
 
 Repo private? Clone dulu dengan kredensial Anda, lalu `bash proxmox/install.sh`. **Jangan** taruh token GitHub di `.env`, log, atau commit.
@@ -64,7 +66,7 @@ Repo private? Clone dulu dengan kredensial Anda, lalu `bash proxmox/install.sh`.
 Dari PC tempat repo ini dibuat (Windows PowerShell), push aman:
 
 ```powershell
-cd C:\Users\Novianti\neobolt-inventaris
+cd C:\Users\Novianti\simia-inventaris
 .\push-secure.ps1
 ```
 
@@ -75,7 +77,7 @@ cd C:\Users\Novianti\neobolt-inventaris
 ## 5) Kelola / update
 
 ```bash
-cd /opt/neobolt-inventaris
+cd /opt/simia-inventaris
 docker compose --env-file .env -f proxmox/docker-compose.yml ps
 docker compose --env-file .env -f proxmox/docker-compose.yml logs -f app
 docker compose --env-file .env -f proxmox/docker-compose.yml restart app
@@ -95,7 +97,7 @@ Edit `.env` lalu `docker compose --env-file .env -f proxmox/docker-compose.yml u
 
 **Reverse proxy/HTTPS:** untuk produksi, pasang reverse proxy (Caddy/Nginx/Traefik/NPM) di Proxmox → `http://<CT-IP>:8080`, set `APP_URL=https://domain`, buka firewall hanya ke proxy. `APP_DEBUG=false`. `APP_ENV=production`.
 
-**Auth belum dipasang.** Scaffold menyediakan `users.role` + `App\Http\Middleware\EnsureRole`, tetapi **route CRUD belum dilindungi** (mode demo). **Pasang auth + `EnsureRole` sebelum produksi.** Jangan expose `:8080` publik tanpa proteksi.
+**Auth sudah dipasang** (session login + role `admin`/`petugas`/`peminjam`). Route aplikasi dilindungi `auth`; aksi pengelolaan dibatasi `role:admin,petugas`. Tetap ganti password admin default (`admin@example.com` / `password`) dan gunakan HTTPS/reverse proxy di produksi. Jangan expose `:8080` publik tanpa proteksi.
 
 ---
 
