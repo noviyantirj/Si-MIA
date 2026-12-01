@@ -41,7 +41,7 @@ services:
       - neobolt
 
   mariadb:
-    image: mariadb:11
+    image: mariadb:11.4
     container_name: neobolt-mariadb
     restart: unless-stopped
     environment:

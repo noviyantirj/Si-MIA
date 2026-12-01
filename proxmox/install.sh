@@ -81,7 +81,10 @@ fi
 
 # ---------- clone / update ----------
 log "Menyiapkan repo di $APP_DIR..."
-if [[ -d "$APP_DIR/.git" ]]; then
+if [[ -f "$APP_DIR/artisan" ]]; then
+  # Deploy dari kode lokal (scp/tar) — tidak perlu clone GitHub.
+  log "Kode aplikasi ditemukan di $APP_DIR; melewati clone GitHub."
+elif [[ -d "$APP_DIR/.git" ]]; then
   git -C "$APP_DIR" fetch --all --prune
   git -C "$APP_DIR" checkout "$BRANCH"
   git -C "$APP_DIR" pull --ff-only
@@ -128,12 +131,12 @@ grep -qxF '.env' .gitignore 2>/dev/null || echo '.env' >> .gitignore
 
 # ---------- up ----------
 log "Build & jalankan container (Laravel + MariaDB)..."
-"${DC[@]}" -f "$COMPOSE_FILE_REL" up -d --build
+"${DC[@]}" --env-file .env -f "$COMPOSE_FILE_REL" up -d --build
 
 # ---------- wait for app ----------
 log "Menunggu app siap..."
 for _ in $(seq 1 40); do
-  if "${DC[@]}" -f "$COMPOSE_FILE_REL" exec -T app php artisan --version >/dev/null 2>&1; then
+  if "${DC[@]}" --env-file .env -f "$COMPOSE_FILE_REL" exec -T app php artisan --version >/dev/null 2>&1; then
     break
   fi
   sleep 3
@@ -141,10 +144,10 @@ done
 
 # ---------- migrate + seed ----------
 log "Migrasi database..."
-"${DC[@]}" -f "$COMPOSE_FILE_REL" exec -T app php artisan migrate --force || true
+"${DC[@]}" --env-file .env -f "$COMPOSE_FILE_REL" exec -T app php artisan migrate --force || true
 
 log "Seed data contoh (opsional)..."
-"${DC[@]}" -f "$COMPOSE_FILE_REL" exec -T app php artisan db:seed --force || true
+"${DC[@]}" --env-file .env -f "$COMPOSE_FILE_REL" exec -T app php artisan db:seed --force || true
 
 # ---------- output ----------
 URL="$(grep '^APP_URL=' .env | cut -d= -f2-)"
@@ -164,10 +167,10 @@ cat <<EOF
 
  Kelola:
    cd ${APP_DIR}
-   ${DC[*]} -f ${COMPOSE_FILE_REL} ps
-   ${DC[*]} -f ${COMPOSE_FILE_REL} logs -f app
-   ${DC[*]} -f ${COMPOSE_FILE_REL} restart app
-   ${DC[*]} -f ${COMPOSE_FILE_REL} exec -T app php artisan migrate --force
+   ${DC[*]} --env-file .env -f ${COMPOSE_FILE_REL} ps
+   ${DC[*]} --env-file .env -f ${COMPOSE_FILE_REL} logs -f app
+   ${DC[*]} --env-file .env -f ${COMPOSE_FILE_REL} restart app
+   ${DC[*]} --env-file .env -f ${COMPOSE_FILE_REL} exec -T app php artisan migrate --force
 
  Update dari GitHub:
    git -C ${APP_DIR} pull

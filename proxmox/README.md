@@ -37,7 +37,7 @@ Script ini:
 - pasang **Docker** + **git** bila belum ada;
 - clone/update repo ke `/opt/neobolt-inventaris` (`BRANCH=main`, `APP_DIR` override via env);
 - buat **`.env`** (root repo) dengan **APP_KEY acak** + **password MariaDB acak**, `chmod 600`, **tidak di-commit**;
-- `docker compose -f proxmox/docker-compose.yml up -d --build` → **app Laravel** + **MariaDB 11**;
+- `docker compose --env-file .env -f proxmox/docker-compose.yml up -d --build` → **app Laravel** + **MariaDB 11**;
 - `php artisan migrate --force` + `db:seed --force`;
 - cetak URL.
 
@@ -76,14 +76,14 @@ cd C:\Users\Novianti\neobolt-inventaris
 
 ```bash
 cd /opt/neobolt-inventaris
-docker compose -f proxmox/docker-compose.yml ps
-docker compose -f proxmox/docker-compose.yml logs -f app
-docker compose -f proxmox/docker-compose.yml restart app
+docker compose --env-file .env -f proxmox/docker-compose.yml ps
+docker compose --env-file .env -f proxmox/docker-compose.yml logs -f app
+docker compose --env-file .env -f proxmox/docker-compose.yml restart app
 
 # update dari GitHub
 git pull
-docker compose -f proxmox/docker-compose.yml up -d --build
-docker compose -f proxmox/docker-compose.yml exec -T app php artisan migrate --force
+docker compose --env-file .env -f proxmox/docker-compose.yml up -d --build
+docker compose --env-file .env -f proxmox/docker-compose.yml exec -T app php artisan migrate --force
 ```
 
 ---
@@ -91,7 +91,7 @@ docker compose -f proxmox/docker-compose.yml exec -T app php artisan migrate --f
 ## 6) Env & keamanan
 
 `.env` di **root repo** (dihasilkan, **di-ignore**, `chmod 600`) berisi `APP_KEY`, `DB_PASSWORD`, `MARIADB_ROOT_PASSWORD`. **Jangan commit.**
-Edit `.env` lalu `docker compose -f proxmox/docker-compose.yml up -d` (tanpa rebuild) untuk restart dengan env baru; `APP_KEY` change membuat session lama invalid.
+Edit `.env` lalu `docker compose --env-file .env -f proxmox/docker-compose.yml up -d` (tanpa rebuild) untuk restart dengan env baru; `APP_KEY` change membuat session lama invalid.
 
 **Reverse proxy/HTTPS:** untuk produksi, pasang reverse proxy (Caddy/Nginx/Traefik/NPM) di Proxmox → `http://<CT-IP>:8080`, set `APP_URL=https://domain`, buka firewall hanya ke proxy. `APP_DEBUG=false`. `APP_ENV=production`.
 
@@ -111,6 +111,6 @@ Proyek ini tetap **CapRover-ready**: root `Dockerfile` + `captain-definition` (`
 
 - `docker compose` not found → pastikan `docker-compose-plugin`; atau `docker-compose`.
 - Docker di LXC gagal → `nesting=1,keyctl=1`, atau pakai VM.
-- App tidak ready → `docker compose -f proxmox/docker-compose.yml logs -f app`; `... exec -T app php artisan migrate:status`.
+- App tidak ready → `docker compose --env-file .env -f proxmox/docker-compose.yml logs -f app`; `... exec -T app php artisan migrate:status`.
 - DB tidak connect → `... ps`; `... exec mariadb healthcheck.sh --connect`; cek `.env` `DB_*`; host `mariadb`.
 - Font/ikon tidak tampil di browser → butuh internet (Fontshare, Tailwind CDN, Iconify); bukan masalah server.
