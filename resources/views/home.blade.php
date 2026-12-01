@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Si MIA — Sistem Manajemen Inventaris Alat')
+@section('title', 'Si MIA')
 
 @section('content')
 {{-- HERO --}}
