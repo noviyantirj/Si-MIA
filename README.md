@@ -1,0 +1,114 @@
+# NeoBolt — Sistem Peminjaman Inventaris Laboratorium / RT-RW
+
+**Kelompok 3**
+
+> **Judul Proyek:** Otomatisasi Deployment Sistem Manajemen Inventaris Alat Menggunakan CapRover
+> **Konteks sehari-hari:** pengelolaan peminjaman alat lab sekolah **atau** inventaris fasilitas RT/RW yang masih dicatat manual di **buku besar**.
+> **Tech Stack:** **CapRover + PHP (Laravel) + MariaDB**
+
+Landing page + aplikasi **CRUD inventaris & peminjaman** dengan desain **Neo-brutalism NeoBolt**
+(palet `#E89EB8` / `#171e19` / `#b7c6c2` / `#000000` / `#ffffff`, Cabinet Grotesk + Satoshi,
+border 2px hitam, hard shadow 4/8px tanpa blur, press effect, dot pattern, Lucide via Iconify, Tailwind CDN).
+Desain acuan: `reference/neobolt-landing.reference.html` (landing statis asli).
+
+---
+
+## Cakupan fitur
+
+**Inventaris (CRUD `tools`)**
+- `GET /tools` — daftar + pencarian (nama/kode/kategori/lokasi), paginasi
+- `GET /tools/create`, `POST /tools` — tambah alat
+- `GET /tools/{tool}`, `PUT/PATCH /tools/{tool}`, `DELETE /tools/{tool}` — detail/edit/hapus
+- Field: `name`, `code` (unik), `category`, `condition` (baik/rusak/perbaikan), `location`, `quantity`, `quantity_available`, `description`
+
+**Peminjaman (`borrowings`)**
+- `GET /borrowings` (filter status), `GET /borrowings/create`, `POST /borrowings` — ajukan (status `diajukan`)
+- `PATCH /borrowings/{borrowing}/approve` — setujui + tandai `dipinjam` + kurangi stok (transaksi `lockForUpdate`)
+- `PATCH /borrowings/{borrowing}/reject` — tolak (`ditolak`)
+- `PATCH /borrowings/{borrowing}/return` — kembalikan (`dikembalikan`) + kembalikan stok (transaksi)
+- `DELETE /borrowings/{borrowing}`
+- Status: `diajukan → disetujui/dipinjam → dikembalikan`, `ditolak`; deteksi **jatuh tempo**
+
+**Dashboard** `GET /dashboard` — total alat/unit, tersedia, dipinjam, jatuh tempo, peminjaman aktif & riwayat.
+**Landing** `GET /` — hero/tech-stack/fitur/CTA Neo-brutalism.
+
+---
+
+## Tech Stack
+- **Framework:** Laravel 13 (PHP 8.3+)
+- **Database:** MariaDB 11 (MySQL-compatible, `pdo_mysql`/`mysqli`, `utf8mb4`); SQLite hanya untuk uji lokal
+- **Deployment:** CapRover (Docker) — `Dockerfile`, `captain-definition`, `docker-compose.yml`
+- **Frontend:** Blade + Tailwind CDN + Lucide/Iconify + Fontshare (Cabinet Grotesk, Satoshi)
+
+---
+
+## Menjalankan lokal
+
+Prasyarat: PHP 8.3+, Composer, **MariaDB** (atau pakai SQLite untuk uji).
+
+```bash
+cp .env.example .env
+php artisan key:generate
+
+# MariaDB (default). Sesuaikan DB_* di .env.
+#   DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306
+#   DB_DATABASE=neobolt_inventaris DB_USERNAME=... DB_PASSWORD=...
+
+php artisan migrate --seed
+php artisan serve          # http://127.0.0.1:8000
+```
+
+Seeder membuat `admin@example.com` / `password` (**GANTI sebelum produksi**) + contoh alat lab & fasilitas RT/RW.
+
+### Lokal dengan Docker + MariaDB
+```bash
+cp .env.example .env && php artisan key:generate
+docker compose up -d      # app :8080 + MariaDB :3306
+```
+
+### Uji
+```bash
+php artisan test
+php artisan migrate:fresh --seed
+```
+
+---
+
+## Deploy ke CapRover
+
+1. Buat aplikasi CapRover + **One-Click/MariaDB** (atau app MariaDB terpisah); catat host/db/user/password.
+2. Push repo ini ke GitHub, lalu **Deploy from GitHub** di CapRover (repo `noviyantirj/Sistem-Peminjaman-Inventaris-Laboratorium-RT-RW-`).
+3. `captain-definition` sudah menunjuk `Dockerfile`.
+4. Set **environment variables** di CapRover (JANGAN commit `.env`):
+   - `APP_KEY` (hasil `php artisan key:generate --show`)
+   - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://app.domainmu`
+   - `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT=3306`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`
+5. Container otomatis `php artisan config:cache` + `php artisan migrate --force` + Apache. Port HTTP 80.
+6. (Opsional) `php artisan db:seed` sekali untuk data awal. Ubah password admin.
+
+> **MariaDB:** `utf8mb4` / `utf8mb4_unicode_ci`. Sediakan database & user dengan hak penuh pada `DB_DATABASE`.
+
+---
+
+## Keamanan & catatan kejujuran
+
+- `.env` **tidak** di-commit; `.gitignore` Laravel mengabaikannya. Gunakan `.env.example` + env CapRover.
+- **JANGAN** commit Personal Access Token / password. Token GitHub hanya dipakai runtime untuk push, tidak disimpan di repo/log.
+- **Autentikasi belum dipasang.** Scaffold ini menyediakan kolom `users.role` (`admin`/`petugas`/`peminjam`) + middleware `App\Http\Middleware\EnsureRole`, tetapi **route CRUD tidak dilindungi auth** (mode demo). **Pasang auth (mis. Laravel Breeze/Fortify) + pasang `EnsureRole` pada route admin/petugas sebelum produksi.**
+- Transaksi stok memakai `DB::transaction` + `lockForUpdate`. CRUD divalidasi.
+- Konten `data-icon`, `lucide`, Fontshare, Tailwind CDN butuh koneksi internet di browser.
+
+---
+
+## Struktur tambahan
+
+```
+app/Http/Controllers/   HomeController, DashboardController, ToolController, BorrowingController
+app/Http/Middleware/    EnsureRole.php
+app/Models/             Tool.php, Borrowing.php, User.php
+database/migrations/    +add_role_to_users, +create_tools, +create_borrowings
+database/seeders/       DatabaseSeeder.php
+resources/views/        layouts/app, home, dashboard, tools/*, borrowings/*
+Dockerfile  captain-definition  docker-compose.yml  .env.example
+reference/neobolt-landing.reference.html   (landing statis asli, acuan desain)
+```

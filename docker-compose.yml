@@ -1,0 +1,44 @@
+# Local development: Laravel app + MariaDB.
+# Jalankan:  cp .env.example .env  &&  php artisan key:generate  &&  docker compose up -d
+services:
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      APP_NAME: NeoBolt
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: "${APP_KEY}"
+      APP_URL: http://localhost:8080
+      DB_CONNECTION: mysql
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_DATABASE: neobolt_inventaris
+      DB_USERNAME: neobolt
+      DB_PASSWORD: secret
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    volumes:
+      - ./storage:/var/www/html/storage
+
+  mariadb:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: rootsecret
+      MARIADB_DATABASE: neobolt_inventaris
+      MARIADB_USER: neobolt
+      MARIADB_PASSWORD: secret
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mariadb_data:

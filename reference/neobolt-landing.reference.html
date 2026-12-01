@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeoBolt — Sistem Peminjaman Inventaris Laboratorium / RT-RW | Kelompok 3</title>
+  <meta name="description" content="Otomatisasi Deployment Sistem Manajemen Inventaris Alat Menggunakan CapRover. Sistem peminjaman inventaris laboratorium &amp; fasilitas RT/RW yang mengganti buku besar manual. CapRover + PHP (CodeIgniter/Laravel) + MariaDB. Kelompok 3." />
+
+  <!-- Fonts: Cabinet Grotesk (Extrabold) + Satoshi (Medium) dari Fontshare -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800&f[]=satoshi@500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Iconify + Lucide icons -->
+  <script src="https://code.iconify.design/3/3.1.1/iconify.min.js"></script>
+
+  <script>
+    // Tailwind config — token warna NeoBolt (HEX persis)
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pink: '#E89EB8',
+            dark: '#171e19',
+            sage: '#b7c6c2',
+            ink: '#000000',
+            paper: '#ffffff',
+            hoverYellow: '#FFE600'
+          },
+          fontFamily: {
+            heading: ['Cabinet Grotesk', 'sans-serif'],
+            body: ['Satoshi', 'sans-serif']
+          },
+          letterSpacing: { tighter: '-0.04em' }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --pink: #E89EB8;
+      --dark: #171e19;
+      --sage: #b7c6c2;
+      --ink: #000000;
+      --paper: #ffffff;
+      --hover-yellow: #FFE600;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Base */
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Satoshi', sans-serif;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--paper);
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .heading {
+      font-family: 'Cabinet Grotesk', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 0.98;
+    }
+
+    /* Neo-brutalism primitives */
+    .nb { border: 2px solid var(--ink); }
+    .shadow-nb { box-shadow: 4px 4px 0 var(--ink); }
+    .shadow-nb-lg { box-shadow: 8px 8px 0 var(--ink); }
+
+    /* Press effect — translate 4px + shadow reduction */
+    .press { transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease), background-color 0.15s var(--ease); }
+    .press:hover { transform: translate(4px, 4px); }
+    .press:hover.shadow-nb { box-shadow: 0 0 0 var(--ink); }
+    .press:hover.shadow-nb-lg { box-shadow: 4px 4px 0 var(--ink); }
+
+    /* Buttons */
+    .nb-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      border: 2px solid var(--ink); border-radius: 0;
+      padding: 0.85rem 1.5rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: -0.01em; cursor: pointer; text-decoration: none;
+      box-shadow: 4px 4px 0 var(--ink);
+      transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease), background-color 0.15s var(--ease);
+    }
+    .nb-btn:hover { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+
+    /* Icon boxes: sage default, pink on hover */
+    .icon-box {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 3rem; height: 3rem; border: 2px solid var(--ink);
+      background: var(--sage); color: var(--ink); flex: 0 0 auto;
+      transition: background-color 0.15s var(--ease);
+    }
+    .icon-box:hover { background: var(--pink); }
+
+    /* Dot pattern — radial gradient 32px pada background pink, opacity 10% */
+    .dot-pink {
+      background-color: var(--pink);
+      background-image: radial-gradient(rgba(0, 0, 0, 0.1) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .dot-dark {
+      background-color: var(--dark);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Footer links hover -> yellow */
+    .foot-link { transition: color 0.15s var(--ease); }
+    .foot-link:hover { color: var(--hover-yellow); }
+
+    /* Focus */
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  </style>
+</head>
+
+<body>
+  <!-- ============================== NAV ============================== -->
+  <header class="sticky top-0 z-50 bg-paper nb border-x-0 border-t-0">
+    <nav class="max-w-7xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2 no-underline text-ink">
+        <span class="icon-box !w-9 !h-9 shadow-nb"><span class="iconify" data-icon="lucide:zap"></span></span>
+        <span class="heading text-xl tracking-tighter">NEOBOLT</span>
+      </a>
+      <div class="hidden md:flex items-center gap-6 text-sm font-extrabold uppercase tracking-tight">
+        <a href="#fitur" class="hover:underline">Fitur</a>
+        <a href="#cara-kerja" class="hover:underline">Cara Kerja</a>
+        <a href="#persona" class="hover:underline">Persona</a>
+        <a href="#testimoni" class="hover:underline">Testimoni</a>
+      </div>
+      <a href="#mulai" class="nb-btn bg-pink text-ink text-sm !px-4 !py-2">MULAI</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- ============================== HERO ============================== -->
+    <section class="dot-pink nb border-x-0 border-t-0">
+      <div class="max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24 grid md:grid-cols-2 gap-10 items-center">
+        <div>
+          <!-- Eyebrow + Badge -->
+          <div class="flex flex-wrap items-center gap-3 mb-5">
+            <span class="nb bg-dark text-paper text-xs font-extrabold uppercase tracking-tight px-3 py-1 shadow-nb">KELOMPOK 3</span>
+            <span class="nb bg-paper text-ink text-xs font-extrabold uppercase tracking-tight px-3 py-1 shadow-nb">NEW: AUTO-DEPLOY CAPROVER v1.0</span>
+          </div>
+
+          <p class="text-xs md:text-sm font-extrabold uppercase tracking-tight text-ink/70 mb-3">Sistem Peminjaman Inventaris Laboratorium / RT-RW</p>
+
+          <!-- Headline max 7 kata, action-oriented -->
+          <h1 class="text-4xl md:text-6xl uppercase tracking-tighter mb-5">KELOLA INVENTARIS LAB &amp; RT-RW OTOMATIS</h1>
+
+          <!-- Subheadline 1-2 kalimat -->
+          <p class="text-base md:text-lg max-w-xl mb-3">
+            Sistem peminjaman inventaris laboratorium dan fasilitas RT/RW yang mengganti buku besar manual dengan pencatatan otomatis.
+          </p>
+          <p class="text-sm md:text-base max-w-xl mb-8 text-ink/80">
+            <strong class="uppercase tracking-tight">Otomatisasi Deployment Sistem Manajemen Inventaris Alat Menggunakan CapRover.</strong>
+            Deploy cepat dengan CapRover + PHP (CodeIgniter/Laravel) + MariaDB.
+          </p>
+
+          <!-- CTA: Primary action verb + noun, Secondary explorative -->
+          <div class="flex flex-col sm:flex-row gap-4">
+            <a href="#mulai" class="nb-btn bg-pink text-ink shadow-nb"><span class="iconify" data-icon="lucide:rocket"></span> MULAI KELOLA INVENTARIS</a>
+            <a href="#cara-kerja" class="nb-btn bg-paper text-ink shadow-nb"><span class="iconify" data-icon="lucide:play"></span> LIHAT CARA KERJA</a>
+          </div>
+
+          <p class="mt-6 text-xs font-extrabold uppercase tracking-tight">TANPA KARTU KREDIT · TANPA BIAYA · SELF-HOSTED</p>
+        </div>
+
+        <!-- Neo-brutalist hero card -->
+        <div class="relative">
+          <div class="nb bg-paper shadow-nb-lg p-6 md:p-8">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-extrabold uppercase tracking-tight">DASHBOARD INVENTARIS</span>
+              <span class="nb bg-sage text-ink text-xs font-extrabold uppercase px-2 py-1">REAL-TIME</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div class="nb bg-sage p-3 shadow-nb"><div class="text-2xl heading">248</div><div class="text-xs uppercase tracking-tight">TOTAL ALAT</div></div>
+              <div class="nb bg-pink p-3 shadow-nb"><div class="text-2xl heading">17</div><div class="text-xs uppercase tracking-tight">DIPINJAM</div></div>
+              <div class="nb bg-paper p-3 shadow-nb"><div class="text-2xl heading">9</div><div class="text-xs uppercase tracking-tight">MENIPIS</div></div>
+              <div class="nb bg-dark text-paper p-3 shadow-nb"><div class="text-2xl heading">0</div><div class="text-xs uppercase tracking-tight">JATUH TEMPO</div></div>
+            </div>
+            <div class="nb bg-paper p-3 text-sm">
+              <div class="font-extrabold uppercase tracking-tight text-xs mb-1">PEMINJAMAN TERBARU</div>
+              <div class="flex items-center justify-between"><span>Mikroskop #MK-014</span><span class="nb bg-pink px-2 py-0.5 text-xs uppercase">DISETUJUI</span></div>
+            </div>
+          </div>
+          <!-- decorative geometric blocks -->
+          <div class="hidden md:block absolute -bottom-4 -right-4 w-16 h-16 bg-pink nb shadow-nb"></div>
+          <div class="hidden md:block absolute -top-4 -left-4 w-12 h-12 bg-sage nb shadow-nb"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== SOCIAL PROOF / TECH STACK ============================== -->
+    <section class="bg-dark text-paper nb border-x-0">
+      <div class="max-w-7xl mx-auto px-4 md:px-8 py-8">
+        <p class="text-center text-xs font-extrabold uppercase tracking-tight mb-5 text-paper/70">DIDUKUNG TEKNOLOGI MODERN · TECH STACK KELOMPOK 3</p>
+        <!-- max 7-8 brands, UPPERCASE -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3 text-center text-sm font-extrabold uppercase tracking-tight">
+          <div class="nb border-paper/40 py-3 px-2">CAPROVER</div>
+          <div class="nb border-paper/40 py-3 px-2">PHP</div>
+          <div class="nb border-paper/40 py-3 px-2">LARAVEL</div>
+          <div class="nb border-paper/40 py-3 px-2">CODEIGNITER</div>
+          <div class="nb border-paper/40 py-3 px-2">MARIADB</div>
+          <div class="nb border-paper/40 py-3 px-2">DOCKER</div>
+          <div class="nb border-paper/40 py-3 px-2">LINUX</div>
+          <div class="nb border-paper/40 py-3 px-2">GITHUB</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== PROBLEM vs SOLUTION ============================== -->
+    <section class="max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24">
+      <h2 class="text-3xl md:text-5xl uppercase tracking-tighter mb-10 text-center">BERHENTI CATAT MANUAL. MULAI KELOLA OTOMATIS.</h2>
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Problem: negative/frustrated, format "- [Issue]" -->
+        <div class="nb bg-dark text-paper shadow-nb-lg p-6 md:p-8">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="icon-box !bg-paper"><span class="iconify" data-icon="lucide:frown"></span></span>
+            <h3 class="text-2xl uppercase tracking-tighter">PROBLEM</h3>
+          </div>
+          <ul class="space-y-4 text-base md:text-lg">
+            <li class="flex gap-3"><span class="font-extrabold">-</span><span>Pencatatan manual di buku besar mudah hilang dan rusak</span></li>
+            <li class="flex gap-3"><span class="font-extrabold">-</span><span>Stok alat tidak akurat, sering salah hitung</span></li>
+            <li class="flex gap-3"><span class="font-extrabold">-</span><span>Proses peminjaman lambat dan sulit dilacak</span></li>
+          </ul>
+        </div>
+        <!-- Solution: positive/confident, format "/ [Benefit]" -->
+        <div class="nb bg-pink shadow-nb-lg p-6 md:p-8">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="icon-box !bg-paper"><span class="iconify" data-icon="lucide:smile"></span></span>
+            <h3 class="text-2xl uppercase tracking-tighter">SOLUTION</h3>
+          </div>
+          <ul class="space-y-4 text-base md:text-lg">
+            <li class="flex gap-3"><span class="font-extrabold">/</span><span>Pencatatan otomatis dan selalu up-to-date</span></li>
+            <li class="flex gap-3"><span class="font-extrabold">/</span><span>Stok alat akurat real-time</span></li>
+            <li class="flex gap-3"><span class="font-extrabold">/</span><span>Peminjaman cepat dengan riwayat lengkap</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== FEATURES GRID ============================== -->
+    <section id="fitur" class="bg-paper nb border-x-0 py-16 md:py-24">
+      <div class="max-w-7xl mx-auto px-4 md:px-8">
+        <h2 class="text-3xl md:text-5xl uppercase tracking-tighter mb-3 text-center">FITUR UNTUK LAB &amp; RT-RW</h2>
+        <p class="text-center max-w-2xl mx-auto mb-12 text-ink/80">Semua yang dibutuhkan untuk mengganti buku besar dengan sistem otomatis.</p>
+
+        <!-- 3 features per row -->
+        <div class="grid md:grid-cols-3 gap-6">
+          <!-- Row 1 -->
+          <article class="nb bg-paper shadow-nb-lg p-6 press">
+            <span class="icon-box mb-4"><span class="iconify" data-icon="lucide:package"></span></span>
+            <h3 class="text-xl uppercase tracking-tighter mb-2">KATALOG ALAT</h3>
+            <p class="text-sm">Catat nama, kode, kondisi, dan lokasi setiap alat inventaris.</p>
+          </article>
+          <article class="nb bg-paper shadow-nb-lg p-6 press">
+            <span class="icon-box mb-4"><span class="iconify" data-icon="lucide:arrow-left-right"></span></span>
+            <h3 class="text-xl uppercase tracking-tighter mb-2">PEMINJAMAN &amp; PENGEMBALIAN</h3>
+            <p class="text-sm">Ajukan, setujui, atur tenggat, dan pantau status secara otomatis.</p>
+          </article>
+          <article class="nb bg-paper shadow-nb-lg p-6 press">
+            <span class="icon-box mb-4"><span class="iconify" data-icon="lucide:gauge"></span></span>
+            <h3 class="text-xl uppercase tracking-tighter mb-2">STOK REAL-TIME</h3>
+            <p class="text-sm">Update otomatis plus peringatan saat stok menipis.</p>
+          </article>
+
+          <!-- Row 2 -->
+          <article class="nb bg-paper shadow-nb-lg p-6 press">
+            <span class="icon-box mb-4"><span class="iconify" data-icon="lucide:history"></span></span>
+            <h3 class="text-xl uppercase tracking-tighter mb-2">RIWAYAT PEMINJAMAN</h3>
+            <p class="text-sm">Log lengkap: siapa meminjam apa dan kapan, tersimpan permanen.</p>
+          </article>
+          <article class="nb bg-paper shadow-nb-lg p-6 press">
+            <span class="icon-box mb-4"><span class="iconify" data-icon="lucide:shield-check"></span></span>
+            <h3 class="text-xl uppercase tracking-tighter mb-2">KONTROL AKSES ROLE</h3>
+            <p class="text-sm">Pisahkan hak admin, petugas, dan peminjam dengan aman.</p>
+          </article>
+          <article class="nb bg-paper shadow-nb-lg p-6 press">
+            <span class="icon-box mb-4"><span class="iconify" data-icon="lucide:file-text"></span></span>
+            <h3 class="text-xl uppercase tracking-tighter mb-2">LAPORAN &amp; EKSPOR</h3>
+            <p class="text-sm">Rekap pemakaian siap ekspor CSV atau PDF untuk audit.</p>
+          </article>
+
+          <!-- Row 3 -->
+          <article class="nb bg-paper shadow-nb-lg p-6 press">
+            <span class="icon-box mb-4"><span class="iconify" data-icon="lucide:rocket"></span></span>
+            <h3 class="text-xl uppercase tracking-tighter mb-2">DEPLOY OTOMATIS CAPROVER</h3>
+            <p class="text-sm">Push &amp; deploy, auto-SSL, restart otomatis lewat CapRover.</p>
+          </article>
+          <article class="nb bg-paper shadow-nb-lg p-6 press">
+            <span class="icon-box mb-4"><span class="iconify" data-icon="lucide:database-backup"></span></span>
+            <h3 class="text-xl uppercase tracking-tighter mb-2">BACKUP MARIADB</h3>
+            <p class="text-sm">Backup dan restore database otomatis untuk keamanan data.</p>
+          </article>
+          <article class="nb bg-paper shadow-nb-lg p-6 press">
+            <span class="icon-box mb-4"><span class="iconify" data-icon="lucide:map-pin"></span></span>
+            <h3 class="text-xl uppercase tracking-tighter mb-2">MULTI LOKASI</h3>
+            <p class="text-sm">Kelola lab sekolah dan fasilitas RT/RW dalam satu sistem.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== HOW IT WORKS ============================== -->
+    <section id="cara-kerja" class="dot-dark text-paper nb border-x-0 py-16 md:py-24">
+      <div class="max-w-7xl mx-auto px-4 md:px-8">
+        <h2 class="text-3xl md:text-5xl uppercase tracking-tighter mb-12 text-center">CARA KERJA</h2>
+
+        <!-- Exactly 3 steps numbered 01 02 03, connected with visual line -->
+        <div class="relative grid md:grid-cols-3 gap-8">
+          <!-- connecting line (md+) -->
+          <div class="hidden md:block absolute top-10 left-[16%] right-[16%] h-0.5 bg-paper/60"></div>
+
+          <div class="relative text-center">
+            <div class="mx-auto mb-4 w-20 h-20 nb bg-pink text-ink shadow-nb flex items-center justify-center heading text-2xl relative z-10">01</div>
+            <h3 class="text-xl uppercase tracking-tighter mb-2">DAFTARKAN ALAT</h3>
+            <p class="text-sm text-paper/80 max-w-xs mx-auto">Input inventaris dan kode unik setiap alat.</p>
+          </div>
+          <div class="relative text-center">
+            <div class="mx-auto mb-4 w-20 h-20 nb bg-sage text-ink shadow-nb flex items-center justify-center heading text-2xl relative z-10">02</div>
+            <h3 class="text-xl uppercase tracking-tighter mb-2">PINJAM ALAT</h3>
+            <p class="text-sm text-paper/80 max-w-xs mx-auto">Ajukan peminjaman, dapatkan persetujuan.</p>
+          </div>
+          <div class="relative text-center">
+            <div class="mx-auto mb-4 w-20 h-20 nb bg-pink text-ink shadow-nb flex items-center justify-center heading text-2xl relative z-10">03</div>
+            <h3 class="text-xl uppercase tracking-tighter mb-2">KEMBALIKAN &amp; LACAK</h3>
+            <p class="text-sm text-paper/80 max-w-xs mx-auto">Kembalikan, stok update, riwayat tersimpan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== USE CASE PERSONAS ============================== -->
+    <section id="persona" class="max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24">
+      <h2 class="text-3xl md:text-5xl uppercase tracking-tighter mb-12 text-center">UNTUK SIAPA</h2>
+      <!-- 3 personas, unique colors: sage / pink / dark gray -->
+      <div class="grid md:grid-cols-3 gap-6">
+        <article class="nb bg-sage shadow-nb-lg p-6 md:p-8">
+          <span class="icon-box !bg-paper mb-4"><span class="iconify" data-icon="lucide:flask-conical"></span></span>
+          <h3 class="text-2xl uppercase tracking-tighter mb-3">PENGELOLA LABORATORIUM</h3>
+          <p>Kelola stok alat lab, setujui peminjaman, dan pantau kondisi inventaris tanpa buku besar.</p>
+        </article>
+        <article class="nb bg-pink shadow-nb-lg p-6 md:p-8">
+          <span class="icon-box !bg-paper mb-4"><span class="iconify" data-icon="lucide:users"></span></span>
+          <h3 class="text-2xl uppercase tracking-tighter mb-3">PETUGAS RT/RW</h3>
+          <p>Kelola inventaris fasilitas, catat peminjaman warga, dan lacak pemakaian secara otomatis.</p>
+        </article>
+        <article class="nb bg-dark text-paper shadow-nb-lg p-6 md:p-8">
+          <span class="icon-box !bg-paper mb-4"><span class="iconify" data-icon="lucide:user"></span></span>
+          <h3 class="text-2xl uppercase tracking-tighter mb-3">PEMINJAM</h3>
+          <p>Guru, siswa, atau warga — pinjam cepat, lihat status, dan kembalikan tepat waktu.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================== TESTIMONIALS ============================== -->
+    <section id="testimoni" class="bg-sage nb border-x-0 py-16 md:py-24">
+      <div class="max-w-7xl mx-auto px-4 md:px-8">
+        <h2 class="text-3xl md:text-5xl uppercase tracking-tighter mb-12 text-center">KATA MEREKA</h2>
+        <div class="grid md:grid-cols-3 gap-6">
+          <!-- 5-star, italic bold quote max 2 sentences, NAME + TITLE + COMPANY uppercase -->
+          <figure class="nb bg-paper shadow-nb-lg p-6">
+            <div class="flex gap-1 mb-3 text-ink" aria-label="5 bintang">
+              <span class="iconify" data-icon="lucide:star"></span><span class="iconify" data-icon="lucide:star"></span><span class="iconify" data-icon="lucide:star"></span><span class="iconify" data-icon="lucide:star"></span><span class="iconify" data-icon="lucide:star"></span>
+            </div>
+            <blockquote class="italic font-extrabold mb-4">"[KUTIPAN NYATA DARI PENGGUNA — MAKS 2 KALIMAT. Ganti dengan testimoni asli.]"</blockquote>
+            <figcaption class="text-xs font-extrabold uppercase tracking-tight">[NAMA]<br />[JABATAN] · [SEKOLAH/RT-RW]</figcaption>
+          </figure>
+          <figure class="nb bg-paper shadow-nb-lg p-6">
+            <div class="flex gap-1 mb-3 text-ink" aria-label="5 bintang">
+              <span class="iconify" data-icon="lucide:star"></span><span class="iconify" data-icon="lucide:star"></span><span class="iconify" data-icon="lucide:star"></span><span class="iconify" data-icon="lucide:star"></span><span class="iconify" data-icon="lucide:star"></span>
+            </div>
+            <blockquote class="italic font-extrabold mb-4">"[KUTIPAN NYATA DARI PENGGUNA — MAKS 2 KALIMAT. Ganti dengan testimoni asli.]"</blockquote>
+            <figcaption class="text-xs font-extrabold uppercase tracking-tight">[NAMA]<br />[JABATAN] · [SEKOLAH/RT-RW]</figcaption>
+          </figure>
+          <figure class="nb bg-paper shadow-nb-lg p-6">
+            <div class="flex gap-1 mb-3 text-ink" aria-label="5 bintang">
+              <span class="iconify" data-icon="lucide:star"></span><span class="iconify" data-icon="lucide:star"></span><span class="iconify" data-icon="lucide:star"></span><span class="iconify" data-icon="lucide:star"></span><span class="iconify" data-icon="lucide:star"></span>
+            </div>
+            <blockquote class="italic font-extrabold mb-4">"[KUTIPAN NYATA DARI PENGGUNA — MAKS 2 KALIMAT. Ganti dengan testimoni asli.]"</blockquote>
+            <figcaption class="text-xs font-extrabold uppercase tracking-tight">[NAMA]<br />[JABATAN] · [SEKOLAH/RT-RW]</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== FINAL CTA ============================== -->
+    <section id="mulai" class="dot-pink nb border-x-0 border-b-0 py-16 md:py-24">
+      <div class="max-w-3xl mx-auto px-4 md:px-8 text-center">
+        <!-- One bold statement, 8-12 kata -->
+        <h2 class="text-3xl md:text-5xl uppercase tracking-tighter mb-5">Tinggalkan Buku Besar, Kelola Inventaris Lab dan RT-RW Otomatis</h2>
+        <p class="mb-8 max-w-xl mx-auto">Deploy sistem manajemen inventaris alat menggunakan CapRover + PHP + MariaDB. Sederhana, cepat, transparan.</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center mb-6">
+          <a href="#" class="nb-btn bg-dark text-paper shadow-nb-lg"><span class="iconify" data-icon="lucide:rocket"></span> MULAI KELOLA INVENTARIS</a>
+          <a href="#" class="nb-btn bg-paper text-ink shadow-nb-lg"><span class="iconify" data-icon="lucide:github"></span> LIHAT REPO GITHUB</a>
+        </div>
+        <!-- Risk reversal copy -->
+        <p class="text-sm font-extrabold uppercase tracking-tight">NO CREDIT CARD REQUIRED. CANCEL ANYTIME.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== FOOTER ============================== -->
+  <footer class="bg-dark text-paper nb border-x-0 border-b-0">
+    <div class="max-w-7xl mx-auto px-4 md:px-8 py-12 grid md:grid-cols-4 gap-8">
+      <!-- Brand story -->
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <span class="icon-box !w-9 !h-9 !bg-pink"><span class="iconify" data-icon="lucide:zap"></span></span>
+          <span class="heading text-xl tracking-tighter">NEOBOLT</span>
+        </div>
+        <p class="text-sm text-paper/80">
+          <strong class="uppercase tracking-tight">Kelompok 3</strong> — Sistem Peminjaman Inventaris Laboratorium / RT-RW.
+          Otomatisasi Deployment Sistem Manajemen Inventaris Alat Menggunakan CapRover.
+          CapRover + PHP (CodeIgniter/Laravel) + MariaDB.
+        </p>
+      </div>
+
+      <!-- Product links -->
+      <div>
+        <h4 class="text-sm uppercase tracking-tighter mb-3">PRODUCT</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#fitur" class="foot-link no-underline">Fitur</a></li>
+          <li><a href="#cara-kerja" class="foot-link no-underline">Cara Kerja</a></li>
+          <li><a href="#persona" class="foot-link no-underline">Persona</a></li>
+          <li><a href="#" class="foot-link no-underline">Panduan</a></li>
+          <li><a href="#" class="foot-link no-underline">Repo GitHub</a></li>
+        </ul>
+      </div>
+
+      <!-- Company links -->
+      <div>
+        <h4 class="text-sm uppercase tracking-tighter mb-3">COMPANY</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#" class="foot-link no-underline">Tentang Kelompok 3</a></li>
+          <li><a href="#" class="foot-link no-underline">Kontak</a></li>
+          <li><a href="#" class="foot-link no-underline">Changelog</a></li>
+          <li><a href="#" class="foot-link no-underline">Dokumentasi CapRover</a></li>
+        </ul>
+      </div>
+
+      <!-- Social links -->
+      <div>
+        <h4 class="text-sm uppercase tracking-tighter mb-3">SOCIAL</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#" class="foot-link no-underline flex items-center gap-2"><span class="iconify" data-icon="lucide:twitter"></span> Twitter</a></li>
+          <li><a href="#" class="foot-link no-underline flex items-center gap-2"><span class="iconify" data-icon="lucide:github"></span> GitHub</a></li>
+          <li><a href="#" class="foot-link no-underline flex items-center gap-2"><span class="iconify" data-icon="lucide:linkedin"></span> LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t-2 border-paper/30">
+      <div class="max-w-7xl mx-auto px-4 md:px-8 py-4 text-xs text-paper/70 flex flex-col md:flex-row justify-between gap-2">
+        <span>© <span id="year">2026</span> Kelompok 3 · NeoBolt. Semua hak dilindungi.</span>
+        <span class="uppercase tracking-tight">Sistem Peminjaman Inventaris Laboratorium / RT-RW</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+  <noscript><p class="p-4 text-center">Aktifkan JavaScript untuk ikon dan interaksi penuh.</p></noscript>
+</body>
+</html>
