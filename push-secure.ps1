@@ -22,25 +22,36 @@ if (-not $existing) { & $Git remote add origin $remoteUrl }
 elseif ($existing -ne $remoteUrl) { & $Git remote set-url origin $remoteUrl }
 
 # PAT via prompt aman.
-$secure = Read-Host -Prompt 'GitHub Personal Access Token (scope: repo)' -AsSecureString
+Write-Host ''
+Write-Host 'Buat Personal Access Token di: https://github.com/settings/tokens'
+Write-Host 'Classic token  : centang scope "repo".'
+Write-Host 'Fine-grained   : akses repo ini, Contents = Read and write.'
+Write-Host 'Input di bawah tersembunyi dan token tidak disimpan ke file/commit.'
+Write-Host ''
+$secure = Read-Host -Prompt 'GitHub Personal Access Token' -AsSecureString
 $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
 try { $token = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) }
 finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
 
+if ([string]::IsNullOrWhiteSpace($token)) { throw 'Token kosong; push dibatalkan.' }
+
 # Askpass sementara (token dibaca dari ENV, bukan ditulis ke file).
-$askpass = Join-Path ([System.IO.Path]::GetTempPath()) ('git-askpass-' + [guid]::NewGuid().ToString('N') + '.ps1')
-Set-Content -Path $askpass -Value @'
-param([string]$Prompt = '')
-if ($Prompt -match 'Username') { 'x-access-token' } else { $env:GIT_TOKEN }
+$askpass = Join-Path ([System.IO.Path]::GetTempPath()) ('git-askpass-' + [guid]::NewGuid().ToString('N') + '.cmd')
+Set-Content -Path $askpass -Encoding ASCII -Value @'
+@echo off
+echo %1 | findstr /I "username" >nul
+if errorlevel 1 (echo %GIT_TOKEN%) else (echo x-access-token)
 '@
 
-$env:GIT_ASKPASS = "powershell -NoProfile -File `"$askpass`""
+$env:GIT_ASKPASS = $askpass
 $env:GIT_TERMINAL_PROMPT = '0'
 $env:GCM_INTERACTIVE = 'Never'
 $env:GIT_TOKEN = $token
+$pushExit = 1
 
 try {
     & $Git push -u origin main
+    $pushExit = $LASTEXITCODE
 }
 finally {
     $env:GIT_TOKEN = $null
@@ -48,3 +59,7 @@ finally {
     Remove-Item $askpass -Force -ErrorAction SilentlyContinue
     Clear-Variable token -ErrorAction SilentlyContinue
 }
+
+if ($pushExit -ne 0) { throw "Push gagal (exit $pushExit). Periksa scope/expiry token." }
+Write-Host ''
+Write-Host 'Push berhasil. Cek: https://github.com/noviyantirj/Sistem-Peminjaman-Inventaris-Laboratorium-RT-RW-'
