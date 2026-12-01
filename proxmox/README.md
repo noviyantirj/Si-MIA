@@ -1,0 +1,116 @@
+# Deploy NeoBolt di Proxmox VE
+
+**Kelompok 3 — Sistem Peminjaman Inventaris Laboratorium / RT-RW**
+**Judul Proyek:** Otomatisasi Deployment Sistem Manajemen Inventaris Alat Menggunakan CapRover
+**Tech Stack:** CapRover + PHP (Laravel) + MariaDB → varian **Proxmox + Docker Compose**
+
+Semua perintah copy-paste di bawah dijalankan **di dalam** LXC/VM Debian 12 (bukan di shell Proxmox host), sebagai **root**.
+
+---
+
+## 1) Siapkan LXC/VM di Proxmox
+
+**Opsi A — LXC (ringan):**
+1. Proxmox → `Create CT` → Template **Debian 12** → mulai.
+2. Bila Docker di dalam LXC, aktifkan fitur nesting/keyctl pada CT (sebagai root di Proxmox host):
+   ```bash
+   pct set <CTID> --features nesting=1,keyctl=1
+   pct reboot <CTID>
+   ```
+   Atau pilih **Privileged container**. (Docker-in-LXC butuh ini.)
+3. Masuk CT, lanjut ke langkah 2.
+
+**Opsi B — VM:** buat VM Debian 12, install OS, masuk, lanjut ke langkah 2. (Paling andal untuk Docker.)
+
+---
+
+## 2) COPY-PASTE satu perintah
+
+**Syarat:** repo GitHub **sudah di-push** (lihat §4) & **public** (atau clone manual §3).
+Repo: `https://github.com/noviyantirj/Sistem-Peminjaman-Inventaris-Laboratorium-RT-RW-` (nama berakhir `-`).
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/noviyantirj/Sistem-Peminjaman-Inventaris-Laboratorium-RT-RW-/main/proxmox/install.sh)"
+```
+
+Script ini:
+- pasang **Docker** + **git** bila belum ada;
+- clone/update repo ke `/opt/neobolt-inventaris` (`BRANCH=main`, `APP_DIR` override via env);
+- buat **`.env`** (root repo) dengan **APP_KEY acak** + **password MariaDB acak**, `chmod 600`, **tidak di-commit**;
+- `docker compose -f proxmox/docker-compose.yml up -d --build` → **app Laravel** + **MariaDB 11**;
+- `php artisan migrate --force` + `db:seed --force`;
+- cetak URL.
+
+**Buka website:** `http://<IP-LXC/VM>:8080`
+Dashboard: `http://<IP-LXC/VM>:8080/dashboard`
+Default admin: `admin@example.com` / `password` → **GANTI sebelum produksi**.
+
+---
+
+## 3) Alternatif: clone manual lalu jalankan
+
+```bash
+apt-get update -y && apt-get install -y git curl ca-certificates
+git clone https://github.com/noviyantirj/Sistem-Peminjaman-Inventaris-Laboratorium-RT-RW-.git /opt/neobolt-inventaris
+bash /opt/neobolt-inventaris/proxmox/install.sh
+```
+
+Repo private? Clone dulu dengan kredensial Anda, lalu `bash proxmox/install.sh`. **Jangan** taruh token GitHub di `.env`, log, atau commit.
+
+---
+
+## 4) Upgrade codingan ke GitHub dulu
+
+Dari PC tempat repo ini dibuat (Windows PowerShell), push aman:
+
+```powershell
+cd C:\Users\Novianti\neobolt-inventaris
+.\push-secure.ps1
+```
+
+`push-secure.ps1` meminta **PAT** lewat prompt tersembunyi, tidak menyimpan token, tidak force-push. Setelah `git push` berhasil ke `main`, baru perintah §2 di Proxmox bisa dijalankan.
+
+---
+
+## 5) Kelola / update
+
+```bash
+cd /opt/neobolt-inventaris
+docker compose -f proxmox/docker-compose.yml ps
+docker compose -f proxmox/docker-compose.yml logs -f app
+docker compose -f proxmox/docker-compose.yml restart app
+
+# update dari GitHub
+git pull
+docker compose -f proxmox/docker-compose.yml up -d --build
+docker compose -f proxmox/docker-compose.yml exec -T app php artisan migrate --force
+```
+
+---
+
+## 6) Env & keamanan
+
+`.env` di **root repo** (dihasilkan, **di-ignore**, `chmod 600`) berisi `APP_KEY`, `DB_PASSWORD`, `MARIADB_ROOT_PASSWORD`. **Jangan commit.**
+Edit `.env` lalu `docker compose -f proxmox/docker-compose.yml up -d` (tanpa rebuild) untuk restart dengan env baru; `APP_KEY` change membuat session lama invalid.
+
+**Reverse proxy/HTTPS:** untuk produksi, pasang reverse proxy (Caddy/Nginx/Traefik/NPM) di Proxmox → `http://<CT-IP>:8080`, set `APP_URL=https://domain`, buka firewall hanya ke proxy. `APP_DEBUG=false`. `APP_ENV=production`.
+
+**Auth belum dipasang.** Scaffold menyediakan `users.role` + `App\Http\Middleware\EnsureRole`, tetapi **route CRUD belum dilindungi** (mode demo). **Pasang auth + `EnsureRole` sebelum produksi.** Jangan expose `:8080` publik tanpa proteksi.
+
+---
+
+## 7) CapRover vs varian ini
+
+Proyek ini tetap **CapRover-ready**: root `Dockerfile` + `captain-definition` (`schemaVersion 2`, `dockerfilePath=Dockerfile`) + `docker-compose.yml`. 
+- **Varian ini:** pure **Docker Compose di Proxmox** (tanpa CapRover), cocok paste-satu-perintah.
+- **CapRover di Proxmox:** pasang CapRover, deploy repo dengan `captain-definition`, sediakan app **MariaDB**, set env `APP_KEY`, `APP_URL`, `DB_*`. Dokumentasi lengkap di `README.md` root.
+
+---
+
+## Pemecahan masalah
+
+- `docker compose` not found → pastikan `docker-compose-plugin`; atau `docker-compose`.
+- Docker di LXC gagal → `nesting=1,keyctl=1`, atau pakai VM.
+- App tidak ready → `docker compose -f proxmox/docker-compose.yml logs -f app`; `... exec -T app php artisan migrate:status`.
+- DB tidak connect → `... ps`; `... exec mariadb healthcheck.sh --connect`; cek `.env` `DB_*`; host `mariadb`.
+- Font/ikon tidak tampil di browser → butuh internet (Fontshare, Tailwind CDN, Iconify); bukan masalah server.

@@ -1,0 +1,74 @@
+# Proxmox (Debian 12 LXC/VM + Docker) — Laravel + MariaDB self-hosted.
+# Dipakai oleh proxmox/install.sh. Env dibaca dari .env di root repo.
+name: neobolt-inventaris
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: neobolt-inventaris-app:latest
+    container_name: neobolt-app
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:80"
+    env_file:
+      - ../.env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: "${APP_URL}"
+      # DB overrides (host internal docker network)
+      DB_CONNECTION: mysql
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_DATABASE: "${DB_DATABASE}"
+      DB_USERNAME: "${DB_USERNAME}"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      DB_CHARSET: utf8mb4
+      DB_COLLATION: utf8mb4_unicode_ci
+      # cache/session/queue sederhana untuk self-host
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    volumes:
+      - neobolt_storage:/var/www/html/storage
+      - neobolt_bootstrap_cache:/var/www/html/bootstrap/cache
+    networks:
+      - neobolt
+
+  mariadb:
+    image: mariadb:11
+    container_name: neobolt-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD}"
+      MARIADB_DATABASE: "${DB_DATABASE}"
+      MARIADB_USER: "${DB_USERNAME}"
+      MARIADB_PASSWORD: "${DB_PASSWORD}"
+      MARIADB_CHARACTER_SET_SERVER: utf8mb4
+      MARIADB_COLLATION_SERVER: utf8mb4_unicode_ci
+    expose:
+      - "3306"
+    volumes:
+      - neobolt_mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - neobolt
+
+volumes:
+  neobolt_storage:
+  neobolt_bootstrap_cache:
+  neobolt_mariadb_data:
+
+networks:
+  neobolt:
+    driver: bridge
