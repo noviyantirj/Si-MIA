@@ -21,6 +21,7 @@ REPO_URL="${REPO_URL:-https://github.com/noviyantirj/Si-MIA.git}"
 BRANCH="${BRANCH:-main}"
 APP_DIR="${APP_DIR:-/opt/simia-inventaris}"
 PORT="${PORT:-8080}"
+CLOUDFLARE_TUNNEL_TOKEN="${CLOUDFLARE_TUNNEL_TOKEN:-}"
 COMPOSE_FILE_REL="proxmox/docker-compose.yml"
 
 # Bila dijalankan dari dalam repo (bukan piped), pakai folder itu.
@@ -110,6 +111,7 @@ APP_KEY=${APP_KEY}
 APP_DEBUG=false
 APP_URL=http://${HOST_IP}:${PORT}
 PORT=${PORT}
+CLOUDFLARE_TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
 
 # Isi kredensial admin sebelum menjalankan db:seed.
 ADMIN_NAME="Admin Si MIA"
@@ -136,8 +138,13 @@ fi
 grep -qxF '.env' .gitignore 2>/dev/null || echo '.env' >> .gitignore
 
 # ---------- up ----------
-log "Build & jalankan container (Laravel + MariaDB)..."
-"${DC[@]}" --env-file .env -f "$COMPOSE_FILE_REL" up -d --build
+log "Build & jalankan container (Laravel + MariaDB + Nginx)..."
+"${DC[@]}" --env-file .env -f "$COMPOSE_FILE_REL" up -d --build app nginx mariadb
+
+if [[ -n "$CLOUDFLARE_TUNNEL_TOKEN" ]]; then
+  log "Menjalankan Cloudflare Tunnel..."
+  "${DC[@]}" --env-file .env -f "$COMPOSE_FILE_REL" up -d cloudflared
+fi
 
 # ---------- wait for app ----------
 log "Menunggu app siap..."
@@ -181,7 +188,7 @@ cat <<EOF
 
  Update dari GitHub:
    git -C ${APP_DIR} pull
-   ${DC[*]} -f ${COMPOSE_FILE_REL} up -d --build
+   ${DC[*]} -f ${COMPOSE_FILE_REL} up -d --build app nginx mariadb
 
  PENTING:
    - .env berisi APP_KEY + password DB + kredensial admin, chmod 600, TIDAK di-commit.

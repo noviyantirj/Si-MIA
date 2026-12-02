@@ -39,11 +39,12 @@ Script ini:
 - pasang **Docker** + **git** bila belum ada;
 - clone/update repo ke `/opt/simia-inventaris` (`BRANCH=main`, `APP_DIR` override via env);
 - buat **`.env`** (root repo) dengan **APP_KEY acak** + **password MariaDB acak**, `chmod 600`, **tidak di-commit**;
-- `docker compose --env-file .env -f proxmox/docker-compose.yml up -d --build` → **app Laravel** + **MariaDB 11**;
+- `docker compose --env-file .env -f proxmox/docker-compose.yml up -d --build app nginx mariadb` → **app Laravel** + **Nginx reverse proxy** + **MariaDB 11**;
+- menjalankan **Cloudflare Tunnel** jika `CLOUDFLARE_TUNNEL_TOKEN` diisi;
 - `php artisan migrate --force` + `db:seed --force`;
 - cetak URL.
 
-**Buka website:** `http://<IP-LXC/VM>:8080`
+**Buka website:** `http://<IP-LXC/VM>:8080` (Nginx → app Laravel)
 Dashboard: `http://<IP-LXC/VM>:8080/dashboard`
 Admin: isi `ADMIN_EMAIL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` di `.env` lalu jalankan `php artisan db:seed --force`; tidak ada kredensial default.
 
@@ -84,8 +85,14 @@ docker compose --env-file .env -f proxmox/docker-compose.yml restart app
 
 # update dari GitHub
 git pull
-docker compose --env-file .env -f proxmox/docker-compose.yml up -d --build
+docker compose --env-file .env -f proxmox/docker-compose.yml up -d --build app nginx mariadb
 docker compose --env-file .env -f proxmox/docker-compose.yml exec -T app php artisan migrate --force
+
+# auto-deploy pull-based (opsional, cron setiap 2 menit)
+# Lihat scripts/auto-deploy.sh dan pasang di server:
+#   cp scripts/auto-deploy.sh /home/<user>/simia-auto-deploy.sh
+#   chmod +x /home/<user>/simia-auto-deploy.sh
+#   (crontab -l 2>/dev/null; echo '*/2 * * * * /home/<user>/simia-auto-deploy.sh') | crontab -
 ```
 
 ---
@@ -95,7 +102,7 @@ docker compose --env-file .env -f proxmox/docker-compose.yml exec -T app php art
 `.env` di **root repo** (dihasilkan, **di-ignore**, `chmod 600`) berisi `APP_KEY`, `DB_PASSWORD`, `MARIADB_ROOT_PASSWORD`. **Jangan commit.**
 Edit `.env` lalu `docker compose --env-file .env -f proxmox/docker-compose.yml up -d` (tanpa rebuild) untuk restart dengan env baru; `APP_KEY` change membuat session lama invalid.
 
-**Reverse proxy/HTTPS:** untuk produksi, pasang reverse proxy (Caddy/Nginx/Traefik/NPM) di Proxmox → `http://<CT-IP>:8080`, set `APP_URL=https://domain`, buka firewall hanya ke proxy. `APP_DEBUG=false`. `APP_ENV=production`.
+**Reverse proxy/HTTPS:** stack ini sudah menyertakan **Nginx** lokal di depan app (`nginx/default.conf`). Port Nginx hanya di-publish ke `127.0.0.1`; arahkan **Cloudflare Tunnel** ke `http://127.0.0.1:8080` (atau port `PORT` Anda). HTTPS diterminasi di Cloudflare; origin tetap HTTP di dalam tunnel. `APP_DEBUG=false`, `APP_ENV=production`.
 
 **Auth sudah dipasang** (session login + role `admin`/`peminjam`). Route aplikasi dilindungi `auth`; aksi pengelolaan dibatasi `role:admin`. Registrasi publik dibuka untuk peminjam. Isi `ADMIN_EMAIL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` di `.env` lalu jalankan `php artisan db:seed --force`; tidak ada password default. Gunakan HTTPS/reverse proxy di produksi. Jangan expose `:8080` publik tanpa proteksi.
 

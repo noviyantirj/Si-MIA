@@ -1,0 +1,11 @@
+# Varian lite untuk server Proxmox yang disk-nya terbatas.
+# Base image sudah berisi dependensi/vendor; tahap ini hanya menimpa kode aplikasi.
+# Untuk instalasi baru yang belum punya base image, gunakan Dockerfile biasa.
+FROM neobolt-inventaris-app:latest
+
+WORKDIR /var/www/html
+
+COPY . .
+
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache
