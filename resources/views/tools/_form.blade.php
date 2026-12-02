@@ -1,4 +1,4 @@
-<form method="POST" action="{{ $route }}" class="nb bg-paper shadow-nb-lg p-6 md:p-8 max-w-2xl space-y-5">
+<form method="POST" action="{{ $route }}" class="nb bg-paper shadow-nb-lg p-6 md:p-8 w-full space-y-5">
     @csrf
     @if($method !== 'POST') @method($method) @endif
 
