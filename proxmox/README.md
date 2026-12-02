@@ -116,6 +116,14 @@ Proyek ini tetap **CapRover-ready**: root `Dockerfile` + `captain-definition` (`
 
 ---
 
+## 8) CI/CD dan auto-deploy
+
+- **CI GitHub Actions:** `.github/workflows/ci.yml` menjalankan `composer install`, `php artisan key:generate`, dan `php artisan test --compact` pada setiap push/PR ke `main`.
+- **CD pull-based:** `scripts/auto-deploy.sh` dipasang sebagai cron di VM. Setiap 2 menit ia mengambil `origin/main`, build image lite, recreate container `app`, dan health check ke `http://127.0.0.1:PORT/login`. Jika gagal, image rollback otomatis dipakai.
+- **Bukan CapRover auto-deploy:** mekanisme ini tidak memakai webhook CapRover; CapRover tetap opsi terpisah yang belum dipasang di server ini.
+
+---
+
 ## Pemecahan masalah
 
 - `docker compose` not found → pastikan `docker-compose-plugin`; atau `docker-compose`.
