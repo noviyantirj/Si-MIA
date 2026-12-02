@@ -49,15 +49,15 @@
             </div>
         </div>
 
-        <p class="login-desc">Masuk untuk mengelola inventaris dan peminjaman alat.</p>
+        <p class="login-desc">Masuk untuk mengajukan atau mengelola peminjaman alat.</p>
 
         <form method="POST" action="{{ route('login.store') }}" style="display:grid; gap:1rem;">
             @csrf
 
             <div class="login-field">
-                <label for="email">Email</label>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
-                       autocomplete="username" class="login-input @error('email') is-invalid @enderror" placeholder="nama@email.com">
+                <label for="email">Email atau Username</label>
+                <input id="email" type="text" name="email" value="{{ old('email') }}" required autofocus
+                       autocomplete="username" class="login-input @error('email') is-invalid @enderror" placeholder="Username">
                 @error('email')
                     <p class="field-error" style="margin-top:.35rem;">{{ $message }}</p>
                 @enderror
@@ -66,7 +66,7 @@
             <div class="login-field">
                 <label for="password">Password</label>
                 <input id="password" type="password" name="password" required
-                       autocomplete="current-password" class="login-input @error('password') is-invalid @enderror" placeholder="••••••••">
+                       autocomplete="current-password" class="login-input @error('password') is-invalid @enderror" placeholder="Masukkan password">
                 @error('password')
                     <p class="field-error" style="margin-top:.35rem;">{{ $message }}</p>
                 @enderror
@@ -82,9 +82,12 @@
             </button>
         </form>
 
-        <p class="login-note">Belum punya akun? Hubungi admin atau petugas.</p>
+        <p class="login-note">
+            Belum punya akun?
+            <a href="{{ route('register') }}" class="font-extrabold underline text-[#0284c7]">Daftar sekarang</a>.
+        </p>
     </div>
 
-    <p class="login-foot">Si MIA · Sistem Manajemen Inventaris Alat</p>
+    <p class="login-foot">Si MIA &mdash; Sistem Manajemen Inventaris Alat</p>
 </section>
 @endsection

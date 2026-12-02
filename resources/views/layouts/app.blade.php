@@ -94,6 +94,19 @@
         @keyframes nb-drift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(14px, -20px, 0) scale(1.05); } }
         .anim-drift { animation: nb-drift 14s ease-in-out infinite; }
         .anim-drift-rev { animation: nb-drift 18s ease-in-out infinite reverse; }
+        @keyframes nb-drift-soft { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(-12px, 16px, 0); } }
+        .anim-drift-soft { animation: nb-drift-soft 22s ease-in-out infinite; }
+        /* aksen cover tumbuh saat halaman dibuka */
+        @keyframes nb-line-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        .hero-underline { transform-origin: left center; animation: nb-line-in .9s .55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        /* parallax halus cover saat scroll */
+        [data-parallax] { will-change: translate; }
+        /* kartu di dalam grid muncul bergantian */
+        .reveal-grid > .reveal:nth-child(2) { transition-delay: .08s; }
+        .reveal-grid > .reveal:nth-child(3) { transition-delay: .16s; }
+        .reveal-grid > .reveal:nth-child(4) { transition-delay: .24s; }
+        .reveal-grid > .reveal:nth-child(5) { transition-delay: .32s; }
+        .reveal-grid > .reveal:nth-child(6) { transition-delay: .4s; }
         /* transisi antar halaman: tiap bagian halaman punya arah sendiri */
         @keyframes nb-page-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
         @keyframes nb-page-left { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
@@ -105,9 +118,23 @@
         main.page-home, main.page-auth { animation: nb-page-zoom .42s cubic-bezier(0.22, 1, 0.36, 1) both; }
         main.page-exit { opacity: 0; transform: translateY(-6px); transition: opacity .18s ease, transform .18s ease; }
         @media (prefers-reduced-motion: reduce) {
-            .anim-fade-up, .anim-hero, .anim-drift, .anim-drift-rev { animation: none; }
+            .anim-fade-up, .anim-hero, .anim-drift, .anim-drift-rev, .anim-drift-soft, .hero-underline { animation: none; }
             .reveal { opacity: 1; transform: none; transition: none; }
+            .reveal-grid > .reveal { transition-delay: 0s !important; }
+            [data-parallax] { translate: none !important; }
             main[class*="page-"] { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
+        }
+        /* navigasi bawah khusus HP */
+        .mobile-tabbar { display: none; }
+        @media (max-width: 767px) {
+            body { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+            .mobile-tabbar { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #fff; border-top: 2px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -8px 24px -18px rgba(15,23,42,.6); }
+            .mobile-tabbar .tab-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+            .mobile-tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; padding: .5rem 0 .55rem; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; color: #64748b; text-decoration: none; }
+            .mobile-tabbar a.is-active { color: var(--ink); }
+            .mobile-tabbar .tab-icon { display: flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 12px; border: 2px solid transparent; }
+            .mobile-tabbar a.is-active .tab-icon { background: var(--pink); border-color: var(--ink); }
+            .mobile-tabbar .iconify { font-size: 1.15rem; }
         }
     </style>
 </head>
@@ -127,9 +154,15 @@
                 </div>
                 <div class="flex items-center gap-3">
                     <div class="hidden xl:block text-right leading-tight mr-1">
-                        <div class="text-xs font-extrabold uppercase">{{ auth()->user()->name }}</div>
-                        <div class="text-[10px] uppercase text-ink/60">{{ auth()->user()->role ?? 'peminjam' }}</div>
+                        <div class="text-xs font-extrabold uppercase">{{ auth()->user()->displayName() }}</div>
+                        <div class="text-[10px] uppercase text-ink/60">{{ auth()->user()->canManage() ? 'Admin' : 'Pengguna' }}</div>
                     </div>
+                    <a href="{{ route('notifications.index') }}" class="relative inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#c3d4e2] bg-[#f8fafc] text-ink hover:bg-pink transition-colors" aria-label="Notifikasi" title="Notifikasi">
+                        <span class="iconify text-lg" data-icon="lucide:bell"></span>
+                        @if($unreadNotificationCount > 0)
+                            <span class="absolute -top-1.5 -right-1.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-pink border border-ink text-[10px] font-extrabold flex items-center justify-center">{{ $unreadNotificationCount > 9 ? '9+' : $unreadNotificationCount }}</span>
+                        @endif
+                    </a>
                     <a href="{{ route('borrowings.create') }}" class="nb-btn nav-btn bg-pink text-ink text-sm hidden sm:inline-flex">PINJAM</a>
                     <form method="POST" action="{{ route('logout') }}" class="flex m-0">
                         @csrf
@@ -158,14 +191,17 @@
                         ? 'page-auth'
                         : 'page-home')));
     @endphp
-    <main class="{{ $pageAnim }} max-w-[1560px] mx-auto px-4 md:px-8 pt-5 pb-7">
+    <main class="{{ $pageAnim }} max-w-[1560px] mx-auto px-4 md:px-8 pt-6 md:pt-10 pb-10 md:pb-14">
         @if (session('status'))
             <div class="nb bg-pink shadow-nb p-3 mb-6 font-extrabold" role="status">{{ session('status') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="nb bg-[#fecaca] shadow-nb p-3 mb-6 font-extrabold" role="alert">{{ session('error') }}</div>
         @endif
         @yield('content')
     </main>
 
-    <footer class="w-full bg-[#f8fafc] border-t border-[#f1f5f9] mt-8">
+    <footer class="w-full bg-[#f8fafc] border-t border-[#f1f5f9] mt-10 md:mt-12">
         <div class="max-w-[1560px] mx-auto px-4 md:px-8 py-8 text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <span class="font-semibold text-ink">Si MIA</span>
@@ -184,6 +220,30 @@
             </div>
         </div>
     </footer>
+
+    @auth
+    {{-- NAVIGASI MOBILE: tab bar bawah (khusus HP) --}}
+    <nav class="mobile-tabbar" aria-label="Navigasi utama">
+        <div class="tab-grid">
+            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'is-active' : '' }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>
+                <span class="tab-icon"><span class="iconify" data-icon="lucide:layout-dashboard"></span></span>
+                Dashboard
+            </a>
+            <a href="{{ route('tools.index') }}" class="{{ request()->routeIs('tools.*') ? 'is-active' : '' }}" @if(request()->routeIs('tools.*')) aria-current="page" @endif>
+                <span class="tab-icon"><span class="iconify" data-icon="lucide:package"></span></span>
+                Inventaris
+            </a>
+            <a href="{{ route('borrowings.index') }}" class="{{ request()->routeIs('borrowings.index') ? 'is-active' : '' }}" @if(request()->routeIs('borrowings.index')) aria-current="page" @endif>
+                <span class="tab-icon"><span class="iconify" data-icon="lucide:clipboard-list"></span></span>
+                Peminjaman
+            </a>
+            <a href="{{ route('borrowings.create') }}" class="{{ request()->routeIs('borrowings.create') ? 'is-active' : '' }}" @if(request()->routeIs('borrowings.create')) aria-current="page" @endif>
+                <span class="tab-icon"><span class="iconify" data-icon="lucide:plus-circle"></span></span>
+                Pinjam
+            </a>
+        </div>
+    </nav>
+    @endauth
 <script>
     // reveal saat scroll, termasuk blok utama di tiap halaman
     (function () {
@@ -212,6 +272,34 @@
             });
         }, { threshold: 0.12 });
         els.forEach(function (el) { io.observe(el); });
+    })();
+
+    // parallax halus pada cover saat scroll
+    (function () {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var hero = document.querySelector('[data-hero-parallax]');
+        if (!hero) return;
+        var layers = Array.prototype.slice.call(hero.querySelectorAll('[data-parallax]'));
+        if (!layers.length) return;
+        var ticking = false;
+
+        function update() {
+            var doc = document.documentElement;
+            var y = window.scrollY || doc.scrollTop || 0;
+            var p = Math.min(y, hero.offsetHeight);
+            layers.forEach(function (el) {
+                var speed = parseFloat(el.getAttribute('data-parallax')) || 0;
+                el.style.translate = '0 ' + (p * speed).toFixed(1) + 'px';
+            });
+            ticking = false;
+        }
+
+        window.addEventListener('scroll', function () {
+            if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+        }, { passive: true });
+        window.addEventListener('resize', update, { passive: true });
+        window.addEventListener('pageshow', update);
+        update();
     })();
 
     // indikator progres scroll

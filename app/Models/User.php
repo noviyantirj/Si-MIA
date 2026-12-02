@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role'])]
+#[Fillable(['name', 'username', 'email', 'password', 'role'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -23,10 +23,16 @@ class User extends Authenticatable
         return in_array($this->role ?? 'peminjam', $roles, true);
     }
 
-    /** Admin & petugas boleh mengelola alat dan transaksi peminjaman. */
+    /** Hanya akun admin yang boleh mengelola alat dan transaksi peminjaman. */
     public function canManage(): bool
     {
-        return $this->hasRole('admin', 'petugas');
+        return $this->hasRole('admin');
+    }
+
+    /** Nama yang ditampilkan di dashboard: username untuk pengguna, name untuk admin. */
+    public function displayName(): string
+    {
+        return $this->username ?: $this->name ?: 'Pengguna';
     }
 
     /**

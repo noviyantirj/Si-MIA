@@ -35,9 +35,9 @@ Desain acuan: `reference/simia-landing.reference.html` (landing statis asli).
 **Autentikasi & role**
 - `GET /login`, `POST /login` (throttle 6/menit), `POST /logout` — session auth + remember me.
 - Semua route aplikasi (`/dashboard`, `/tools`, `/borrowings`) wajib login.
-- `admin` / `petugas`: kelola alat + setujui/tolak/kembalikan/hapus peminjaman.
+- `admin`: kelola alat + setujui/tolak/kembalikan/hapus peminjaman.
 - `peminjam`: lihat inventaris & ajukan peminjaman.
-- Registrasi publik tidak dibuka; tambah akun lewat seeder atau `php artisan tinker`.
+- Registrasi publik dibuka untuk peminjam; akun admin hanya dibuat lewat `AdminUserSeeder` dengan `ADMIN_*` di `.env`.
 
 ---
 
@@ -65,7 +65,7 @@ php artisan migrate --seed
 php artisan serve          # http://127.0.0.1:8000
 ```
 
-Seeder membuat `admin@example.com` / `password` dengan role `admin` (**GANTI sebelum produksi**) + contoh alat lab & fasilitas RT/RW. Buat akun `petugas`/`peminjam` lewat seeder atau `php artisan tinker`. Jika database sudah pernah di-seed sebelum auth dipasang, jalankan `php artisan db:seed` sekali agar role admin diperbarui.
+Seeder admin hanya berjalan jika `ADMIN_EMAIL` dan `ADMIN_PASSWORD` diisi di `.env`; tidak ada kredensial default. Isi `ADMIN_USERNAME` juga jika ingin login dengan username. Seeder juga mengisi contoh alat lab & fasilitas RT/RW. Peminjam dapat mendaftar sendiri lewat `/register`; akun admin dikelola lewat environment. Jika database sudah pernah di-seed sebelum auth dipasang, jalankan `php artisan db:seed` sekali agar role admin diperbarui.
 
 ### Lokal dengan Docker + MariaDB
 ```bash
@@ -101,8 +101,9 @@ Repo GitHub juga perlu di-rename oleh **owner** menjadi `Si-MIA` (Settings → R
    - `APP_KEY` (hasil `php artisan key:generate --show`)
    - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://app.domainmu`
    - `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT=3306`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`
+   - `ADMIN_EMAIL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` (akun admin; jangan di-commit)
 5. Container otomatis `php artisan config:cache` + `php artisan migrate --force` + Apache. Port HTTP 80.
-6. (Opsional) `php artisan db:seed` sekali untuk data awal. Ubah password admin.
+6. (Opsional) Isi `ADMIN_EMAIL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` di environment CapRover, lalu `php artisan db:seed` sekali untuk data awal. Tidak ada kredensial admin default.
 
 > **MariaDB:** `utf8mb4` / `utf8mb4_unicode_ci`. Sediakan database & user dengan hak penuh pada `DB_DATABASE`.
 
@@ -112,7 +113,7 @@ Repo GitHub juga perlu di-rename oleh **owner** menjadi `Si-MIA` (Settings → R
 
 - `.env` **tidak** di-commit; `.gitignore` Laravel mengabaikannya. Gunakan `.env.example` + env CapRover.
 - **JANGAN** commit Personal Access Token / password. Token GitHub hanya dipakai runtime untuk push, tidak disimpan di repo/log.
-- **Autentikasi sudah dipasang** (session-based, tanpa package tambahan). Route aplikasi dilindungi middleware `auth`; aksi pengelolaan memakai `role:admin,petugas`. Registrasi publik tidak dibuka. Tetap ganti password admin default dan gunakan HTTPS di produksi.
+- **Autentikasi sudah dipasang** (session-based, tanpa package tambahan). Route aplikasi dilindungi middleware `auth`; aksi pengelolaan memakai `role:admin`. Registrasi publik dibuka untuk peminjam. Gunakan password admin yang kuat dan HTTPS di produksi; jangan gunakan kredensial default.
 - Transaksi stok memakai `DB::transaction` + `lockForUpdate`. CRUD divalidasi.
 - Konten `data-icon`, `lucide`, Fontshare, Tailwind CDN butuh koneksi internet di browser.
 

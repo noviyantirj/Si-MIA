@@ -14,7 +14,15 @@ class AuthTest extends TestCase
     {
         $this->get('/login')
             ->assertOk()
-            ->assertSee('Masuk ke Si MIA');
+            ->assertSee('Masuk ke Si MIA')
+            ->assertSee('placeholder="Username"', false);
+    }
+
+    public function test_register_page_is_accessible(): void
+    {
+        $this->get('/register')
+            ->assertOk()
+            ->assertSee('Buat Akun Si MIA');
     }
 
     public function test_guests_are_redirected_to_login(): void
@@ -68,6 +76,40 @@ class AuthTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_user_can_login_with_username(): void
+    {
+        $user = User::factory()->create([
+            'username' => 'budi',
+            'password' => 'password',
+            'role' => 'peminjam',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'budi',
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_user_can_register_with_username(): void
+    {
+        $response = $this->post('/register', [
+            'username' => 'Siswa01',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ]);
+
+        $response->assertRedirect('/dashboard');
+
+        $user = User::where('username', 'siswa01')->first();
+        $this->assertNotNull($user);
+        $this->assertSame('siswa01', $user->name);
+        $this->assertSame('peminjam', $user->role);
+        $this->assertAuthenticatedAs($user);
+    }
+
     public function test_peminjam_can_view_inventory_but_cannot_manage_tools(): void
     {
         $user = User::factory()->create(['role' => 'peminjam']);
@@ -77,10 +119,18 @@ class AuthTest extends TestCase
         $this->actingAs($user)->post('/tools', [])->assertForbidden();
     }
 
-    public function test_petugas_can_open_create_tool_form(): void
+    public function test_petugas_cannot_manage_tools(): void
     {
         $user = User::factory()->create(['role' => 'petugas']);
 
-        $this->actingAs($user)->get('/tools/create')->assertOk();
+        $this->actingAs($user)->get('/tools/create')->assertForbidden();
+        $this->actingAs($user)->post('/tools', [])->assertForbidden();
+    }
+
+    public function test_admin_can_open_create_tool_form(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->get('/tools/create')->assertOk();
     }
 }

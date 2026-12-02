@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BorrowingItem;
 use App\Models\Tool;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ToolController extends Controller
 {
@@ -51,8 +53,22 @@ class ToolController extends Controller
 
     public function show(Tool $tool): View
     {
+        $user = Auth::user();
+
+        // Admin melihat semua riwayat; pengguna hanya riwayat miliknya sendiri.
+        $items = BorrowingItem::with(['borrowing.user'])
+            ->where('tool_id', $tool->id)
+            ->when(! $user->canManage(), fn ($q) => $q->whereHas(
+                'borrowing',
+                fn ($sub) => $sub->where('user_id', $user->id)
+            ))
+            ->latest()
+            ->take(20)
+            ->get();
+
         return view('tools.show', [
-            'tool' => $tool->load(['borrowings' => fn ($q) => $q->latest()->take(20)]),
+            'tool' => $tool,
+            'items' => $items,
         ]);
     }
 
@@ -74,6 +90,10 @@ class ToolController extends Controller
 
     public function destroy(Tool $tool): RedirectResponse
     {
+        if ($tool->borrowingItems()->exists()) {
+            return back()->with('error', 'Alat tidak bisa dihapus karena sudah punya riwayat peminjaman. Ubah stok atau kondisinya saja.');
+        }
+
         $tool->delete();
 
         return redirect()->route('tools.index')->with('status', 'Alat berhasil dihapus.');
@@ -84,9 +104,9 @@ class ToolController extends Controller
     {
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'code' => ['required', 'string', 'max:100', 'unique:tools,code' . ($ignoreId ? ",{$ignoreId}" : '')],
+            'code' => ['required', 'string', 'max:100', 'unique:tools,code'.($ignoreId ? ",{$ignoreId}" : '')],
             'category' => ['nullable', 'string', 'max:100'],
-            'condition' => ['required', 'string', 'in:' . implode(',', Tool::CONDITIONS)],
+            'condition' => ['required', 'string', 'in:'.implode(',', Tool::CONDITIONS)],
             'location' => ['nullable', 'string', 'max:255'],
             'quantity' => ['required', 'integer', 'min:0'],
             'quantity_available' => ['nullable', 'integer', 'min:0'],

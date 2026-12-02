@@ -34,6 +34,11 @@ class Tool extends Model
         return $this->hasMany(Borrowing::class);
     }
 
+    public function borrowingItems(): HasMany
+    {
+        return $this->hasMany(BorrowingItem::class);
+    }
+
     /** Alat masih bisa dipinjam bila tersedia. */
     public function isAvailable(): bool
     {

@@ -3,23 +3,14 @@
 namespace Database\Seeders;
 
 use App\Models\Tool;
-use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Contoh admin. GANTI password & email sebelum produksi.
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@example.com'],
-            ['name' => 'Admin Kelompok 3', 'password' => Hash::make('password'), 'role' => 'admin']
-        );
-
-        if ($admin->role !== 'admin') {
-            $admin->update(['role' => 'admin']);
-        }
+        // Akun admin utama (satu-satunya akun dengan role admin).
+        $this->call(AdminUserSeeder::class);
 
         $samples = [
             // Alat Lab

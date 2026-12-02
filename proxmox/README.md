@@ -45,7 +45,7 @@ Script ini:
 
 **Buka website:** `http://<IP-LXC/VM>:8080`
 Dashboard: `http://<IP-LXC/VM>:8080/dashboard`
-Default admin: `admin@example.com` / `password` → **GANTI sebelum produksi**.
+Admin: isi `ADMIN_EMAIL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` di `.env` lalu jalankan `php artisan db:seed --force`; tidak ada kredensial default.
 
 ---
 
@@ -97,7 +97,7 @@ Edit `.env` lalu `docker compose --env-file .env -f proxmox/docker-compose.yml u
 
 **Reverse proxy/HTTPS:** untuk produksi, pasang reverse proxy (Caddy/Nginx/Traefik/NPM) di Proxmox → `http://<CT-IP>:8080`, set `APP_URL=https://domain`, buka firewall hanya ke proxy. `APP_DEBUG=false`. `APP_ENV=production`.
 
-**Auth sudah dipasang** (session login + role `admin`/`petugas`/`peminjam`). Route aplikasi dilindungi `auth`; aksi pengelolaan dibatasi `role:admin,petugas`. Tetap ganti password admin default (`admin@example.com` / `password`) dan gunakan HTTPS/reverse proxy di produksi. Jangan expose `:8080` publik tanpa proteksi.
+**Auth sudah dipasang** (session login + role `admin`/`peminjam`). Route aplikasi dilindungi `auth`; aksi pengelolaan dibatasi `role:admin`. Registrasi publik dibuka untuk peminjam. Isi `ADMIN_EMAIL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` di `.env` lalu jalankan `php artisan db:seed --force`; tidak ada password default. Gunakan HTTPS/reverse proxy di produksi. Jangan expose `:8080` publik tanpa proteksi.
 
 ---
 

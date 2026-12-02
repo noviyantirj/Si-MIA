@@ -111,6 +111,12 @@ APP_DEBUG=false
 APP_URL=http://${HOST_IP}:${PORT}
 PORT=${PORT}
 
+# Isi kredensial admin sebelum menjalankan db:seed.
+ADMIN_NAME="Admin Si MIA"
+ADMIN_EMAIL=
+ADMIN_USERNAME=
+ADMIN_PASSWORD=
+
 DB_CONNECTION=mysql
 DB_HOST=mariadb
 DB_PORT=3306
@@ -162,7 +168,8 @@ cat <<EOF
  App dir:   ${APP_DIR}
  Compose:   ${COMPOSE_FILE_REL}
 
- Login admin default (GANTI!): admin@example.com / password
+ Login admin: isi ADMIN_EMAIL, ADMIN_USERNAME, ADMIN_PASSWORD di .env,
+   lalu jalankan db:seed sekali. Tidak ada kredensial default.
    -> ${URL}/dashboard
 
  Kelola:
@@ -177,9 +184,9 @@ cat <<EOF
    ${DC[*]} -f ${COMPOSE_FILE_REL} up -d --build
 
  PENTING:
-   - .env berisi APP_KEY + password DB, chmod 600, TIDAK di-commit.
-   - GANTI admin@example.com / password sebelum produksi.
-   - Auth sudah terpasang; ganti password admin default sebelum produksi.
+   - .env berisi APP_KEY + password DB + kredensial admin, chmod 600, TIDAK di-commit.
+   - Tidak ada kredensial admin default; isi ADMIN_* lalu jalankan db:seed.
+   - Auth sudah terpasang; gunakan password admin yang kuat.
    - Verifikasi MariaDB & reverse proxy (HTTPS) Anda sendiri.
    - CapRover tetap tersedia: 'captain-definition' + 'Dockerfile'
      untuk deploy via CapRover; varian ini murni Docker Compose di Proxmox.

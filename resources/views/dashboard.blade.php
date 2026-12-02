@@ -2,8 +2,12 @@
 @section('title', 'Dashboard')
 
 @section('content')
-<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
-    <h1 class="text-3xl md:text-5xl uppercase">DASHBOARD</h1>
+<div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-6">
+    <div>
+        <p class="text-xs font-extrabold uppercase text-[#0284c7] mb-1">Dashboard</p>
+        <h1 class="text-3xl md:text-5xl uppercase">Selamat Datang, {{ auth()->user()->displayName() }}</h1>
+        <p class="text-sm text-[#64748b] mt-2">Mau meminjam alat apa hari ini?</p>
+    </div>
     <div class="flex flex-wrap items-center gap-3">
         @if (auth()->user()->canManage())
             <a href="{{ route('tools.create') }}" class="nb-btn bg-pink text-ink"><span class="iconify" data-icon="lucide:plus"></span> TAMBAH ALAT</a>
@@ -35,8 +39,15 @@
             <ul class="space-y-3">
                 @foreach($activeBorrowings as $b)
                     <li class="nb bg-[#f8fafc] border-[#eef2f7] p-3 text-sm">
-                        <div class="font-extrabold">{{ $b->tool?->name ?? 'Alat terhapus' }}</div>
-                        <div class="text-[#64748b]">{{ $b->borrower_name }} · {{ $b->status }}@if($b->due_at) · tenggat {{ $b->due_at->format('d/m/Y') }}@endif</div>
+                        <div class="font-extrabold">{{ $b->itemsLabel() }}</div>
+                        <div class="text-[#64748b]">
+                            @if(auth()->user()->canManage()){{ $b->borrower_name }} &middot; @endif
+                            {{ $b->statusLabel() }}
+                            @if($b->due_at) &middot; tenggat {{ $b->dueAtWib()?->format('d/m/Y') }} WIB @endif
+                        </div>
+                        <div class="text-[11px] text-[#64748b] mt-1">
+                            Pinjam: {{ $b->borrowedAtWib()?->format('d/m/Y H:i') ?? '-' }} WIB
+                        </div>
                     </li>
                 @endforeach
             </ul>
@@ -56,8 +67,20 @@
             <ul class="space-y-3">
                 @foreach($recentBorrowings as $b)
                     <li class="nb bg-[#f8fafc] border-[#eef2f7] p-3 text-sm">
-                        <div class="font-extrabold">{{ $b->tool?->name ?? 'Alat terhapus' }}</div>
-                        <div class="text-[#64748b]">{{ $b->borrower_name }} · {{ $b->status }} · {{ $b->created_at->format('d/m/Y H:i') }}</div>
+                        <div class="font-extrabold">{{ $b->itemsLabel() }}</div>
+                        <div class="text-[#64748b]">
+                            @if(auth()->user()->canManage()){{ $b->borrower_name }} &middot; @endif
+                            {{ $b->statusLabel() }}
+                        </div>
+                        <div class="text-[11px] text-[#64748b] mt-1">
+                            @if(in_array($b->status, ['disetujui', 'dipinjam', 'dikembalikan'], true))
+                                Pinjam: {{ $b->borrowedAtWib()?->format('d/m/Y H:i') ?? '-' }} WIB
+                            @else
+                                Diajukan: {{ $b->createdAtWib()?->format('d/m/Y H:i') ?? '-' }} WIB
+                            @endif
+                            &middot;
+                            Kembali: {{ $b->returnedAtWib()?->format('d/m/Y H:i') ?? '-' }} WIB
+                        </div>
                     </li>
                 @endforeach
             </ul>

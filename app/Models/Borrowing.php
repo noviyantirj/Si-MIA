@@ -2,16 +2,29 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Borrowing extends Model
 {
     use HasFactory;
 
+    /** Semua waktu ditampilkan dalam WIB, data tetap disimpan dalam UTC. */
+    public const DISPLAY_TIMEZONE = 'Asia/Jakarta';
+
     /** Status alur peminjaman. */
     public const STATUSES = ['diajukan', 'disetujui', 'dipinjam', 'dikembalikan', 'ditolak'];
+
+    public const STATUS_LABELS = [
+        'diajukan' => 'Menunggu Persetujuan',
+        'disetujui' => 'Disetujui',
+        'dipinjam' => 'Dipinjam',
+        'dikembalikan' => 'Dikembalikan',
+        'ditolak' => 'Ditolak',
+    ];
 
     protected $fillable = [
         'tool_id',
@@ -30,6 +43,12 @@ class Borrowing extends Model
         'returned_at' => 'datetime',
     ];
 
+    public function items(): HasMany
+    {
+        return $this->hasMany(BorrowingItem::class);
+    }
+
+    /** Alat utama (kolom lama, dipakai untuk kompatibilitas data). */
     public function tool(): BelongsTo
     {
         return $this->belongsTo(Tool::class);
@@ -37,15 +56,55 @@ class Borrowing extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\User::class);
+        return $this->belongsTo(User::class);
     }
 
-    /** Terlambat bila lewat tenggat dan belum dikembalikan. */
+    public function statusLabel(): string
+    {
+        return self::STATUS_LABELS[$this->status] ?? ucfirst((string) $this->status);
+    }
+
+    /** Ringkasan alat, mis. "Mikroskop (2x), Stopwatch (1x)". */
+    public function itemsLabel(): string
+    {
+        $items = $this->relationLoaded('items')
+            ? $this->items
+            : $this->items()->with('tool')->get();
+
+        if ($items->isEmpty()) {
+            return $this->tool?->name ?? 'Alat terhapus';
+        }
+
+        return $items
+            ->map(fn (BorrowingItem $item) => ($item->tool?->name ?? 'Alat terhapus').' ('.$item->quantity.'x)')
+            ->implode(', ');
+    }
+
+    /** Terlambat bila lewat akhir hari tenggat (WIB) dan belum dikembalikan. */
     public function isOverdue(): bool
     {
-        return $this->status !== 'dikembalikan'
-            && $this->status !== 'ditolak'
+        return ! in_array($this->status, ['dikembalikan', 'ditolak'], true)
             && $this->due_at !== null
-            && $this->due_at->isPast();
+            && $this->due_at->copy()->timezone(self::DISPLAY_TIMEZONE)->endOfDay()->isPast();
+    }
+
+    public function borrowedAtWib(): ?CarbonInterface
+    {
+        return $this->borrowed_at?->copy()->timezone(self::DISPLAY_TIMEZONE);
+    }
+
+    public function dueAtWib(): ?CarbonInterface
+    {
+        return $this->due_at?->copy()->timezone(self::DISPLAY_TIMEZONE);
+    }
+
+    public function returnedAtWib(): ?CarbonInterface
+    {
+        return $this->returned_at?->copy()->timezone(self::DISPLAY_TIMEZONE);
+    }
+
+    public function createdAtWib(): ?CarbonInterface
+    {
+        return $this->created_at?->copy()->timezone(self::DISPLAY_TIMEZONE);
     }
 }
